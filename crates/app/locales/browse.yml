@@ -2819,6 +2819,22 @@ col.link_target:
   it: Destinazione del collegamento
   pl: Cel łącza
   uk: Ціль посилання
+col.subject:
+  en: Subject
+  zh-TW: 主旨
+  zh-CN: 主题
+  de: Betreff
+  es: Asunto
+  pt-BR: Assunto
+  ja: 件名
+  ru: "Тема"
+  fr: "Objet"
+  ko: "제목"
+  th: "หัวเรื่อง"
+  vi: Chủ đề
+  it: Oggetto
+  pl: Temat
+  uk: Тема
 col.dimensions:
   en: Dimensions
   zh-TW: 影像尺寸
