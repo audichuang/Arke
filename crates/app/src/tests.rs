@@ -38,6 +38,8 @@ mod archive_in;
 mod archive_out;
 mod archive_password;
 mod archives;
+// Fork: archive password rules.
+mod archive_rules;
 mod arrange;
 mod blank_disc;
 mod check_over_thumbnail;

@@ -79,6 +79,8 @@ mod api_host;
 mod app_windows;
 mod archive_password;
 mod ask;
+// Fork: passwords from the archive's name.
+mod archive_rules;
 mod assets;
 mod bench;
 mod bench_index;
