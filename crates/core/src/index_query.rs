@@ -19,6 +19,7 @@
 //! | `type:image`, `type:document;video` | file type ([`TypeFilter`]; `type:folder` is folders only) |
 //! | `content:invoice`, `content:"due date"` | text inside files (this folder and subfolders only) |
 //! | `tag:work`, `tag:work,"to do"` | any of these tags ([`crate::tags`]); two terms: both. The word for it in any language Arke has works too (`query.tag`) |
+//! | `subject:invoice` | email subject of `.msg` / `.eml` files (fork; a content search, see `mail_subject`) |
 //!
 //! Unknown `xxx:` is treated as part of the name. With filters but no name, results are
 //! listed newest first. Quotes keep spaces inside one term. Pure computation, no file system
@@ -169,6 +170,8 @@ pub struct Query {
     /// the list of tagged items, so whoever has it takes this out ([`std::mem::take`]) and searches
     /// among them; left in, nothing passes [`Self::accepts`].
     pub tags: Vec<Vec<String>>,
+    /// The content text came from `subject:`: only email subjects are searched (fork).
+    pub content_subject: bool,
     /// How the name text matches (not part of the typed text; [`Self::parse`] gives
     /// [`NameMatch::Any`]).
     pub names: NameMatch,
@@ -341,6 +344,7 @@ impl Query {
             && self.globs == other.globs
             && self.tags == other.tags
             && self.content_needle() == other.content_needle()
+            && self.content_subject == other.content_subject
     }
 
     /// Whether an item passes the filters (fuzzy name matching not included). `modified` is
@@ -453,6 +457,11 @@ impl Query {
             }
             "content" => {
                 self.content = Some(value.replace('"', ""));
+                true
+            }
+            "subject" => {
+                self.content = Some(value.replace('"', ""));
+                self.content_subject = true;
                 true
             }
             _ => false,

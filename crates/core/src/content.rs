@@ -170,6 +170,8 @@ pub struct ContentMatcher {
     needle: String,
     /// Finds candidate lines in a block.
     prefilter: Prefilter,
+    /// `subject:`: only email subjects are searched (fork, see [`crate::mail_subject`]).
+    pub(crate) subject_only: bool,
 }
 
 impl ContentMatcher {
@@ -181,6 +183,7 @@ impl ContentMatcher {
             Self {
                 prefilter: Prefilter::new(&needle),
                 needle,
+                subject_only: false,
             }
         })
     }
@@ -297,7 +300,7 @@ impl ContentMatcher {
     }
 
     /// The snippet if `line` contains the needle.
-    fn match_line(&self, line: &str) -> Option<String> {
+    pub(crate) fn match_line(&self, line: &str) -> Option<String> {
         let at_char = if self.needle.is_ascii() {
             let needle = self.needle.as_bytes();
             let at = line

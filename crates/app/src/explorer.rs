@@ -117,6 +117,7 @@ mod status_total;
 mod step;
 pub(crate) use step::{Landing, Lines, Step, bind_steps, on_steps};
 mod subject;
+mod subject_filter;
 pub(crate) mod tagging;
 mod toolbar;
 pub(crate) use toolbar::{FlyoutKeys, ToolbarKeys, ToolbarStop};

@@ -24,7 +24,7 @@ const BIG_DOCUMENT: u64 = 50 * 1024 * 1024;
 /// what a file is to the caller (`T`) comes back with its outcome. Shared by the threads of a
 /// search.
 pub struct ContentReader<T> {
-    matcher: ContentMatcher,
+    pub(crate) matcher: ContentMatcher,
     /// Set aside, the smallest last.
     later: Mutex<Vec<Later<T>>>,
     /// Held while a big PDF is read: it is in memory whole, so there is one at a time.
