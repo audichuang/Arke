@@ -19,7 +19,7 @@ use rust_i18n::t;
 
 use crate::explorer::extract_undo::ExtractUndo;
 use crate::explorer::packed::folder_on_disk;
-use crate::explorer::{AppEvent, Explorer, ExplorerEvent, spawn_thread};
+use crate::explorer::{AppEvent, Explorer, spawn_thread};
 use crate::shell::OpProgress;
 
 mod admin;
@@ -632,15 +632,17 @@ impl Explorer {
         {
             crate::op_center::OpCenter::forget(cx, job.job);
             let wrong = matches!(e, archive::ArchiveError::WrongPassword);
-            cx.emit(ExplorerEvent::ArchivePassword(
+            Self::ask_archive_password(
                 crate::archive_password::PasswordAsk {
                     archive: work.archive.clone(),
                     here: work.here,
                     wrong,
                     parent: work.parent.clone(),
                     as_admin: job.as_admin,
+                    hit: arke_core::archive_rules::RuleHit::default(),
                 },
-            ));
+                cx,
+            );
             cx.notify();
             return;
         }
