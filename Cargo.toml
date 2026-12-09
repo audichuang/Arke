@@ -113,6 +113,8 @@ minisign-verify = "0.2.5"
 minisign = { version = "0.7.9", default-features = false }
 # The release tooling reads the signing key's bytes itself (xtask `signing_key`).
 base64 = "0.22"
+# Fork: archive password rules match the archive's name (already in the build through gpui)
+regex = "1"
 
 # ─── Lints (crates opt in with `[lints] workspace = true`)
 [workspace.lints.rust]

@@ -99,6 +99,8 @@ pub use arke_formats::{
 pub use arke_formats::{eml, outlook_msg};
 // The `subject:` search term and the Subject column's reads (fork).
 pub mod mail_subject;
+// Passwords worked out from an archive's name (fork).
+pub mod archive_rules;
 
 pub mod archive;
 pub mod collate;
