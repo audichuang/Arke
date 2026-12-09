@@ -180,7 +180,7 @@ const PASSWORD_PROBE: u64 = 1 << 20;
 
 /// Decodes the start of the first encrypted file with `password`, writing nothing: a wrong
 /// password fails here, before any file is extracted.
-fn check_password(
+pub(super) fn check_password(
     reader: &mut (impl Read + Seek),
     header: Archive,
     password: &Password,
