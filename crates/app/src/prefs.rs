@@ -26,6 +26,7 @@ static SHOW_ATTRIBUTES: AtomicBool = AtomicBool::new(false);
 static SHOW_LINK_TARGET: AtomicBool = AtomicBool::new(false);
 static SHOW_DIMENSIONS: AtomicBool = AtomicBool::new(false);
 static SHOW_LENGTH: AtomicBool = AtomicBool::new(false);
+static SHOW_SUBJECT: AtomicBool = AtomicBool::new(false);
 static SINGLE_CLICK: AtomicBool = AtomicBool::new(false);
 static POINT_TO_SELECT: AtomicBool = AtomicBool::new(true);
 /// Dragged column widths (px, 0 = default), in [`Col`] order
@@ -78,6 +79,8 @@ pub(crate) enum Col {
     Attributes,
     /// Where a symlink or junction points.
     LinkTarget,
+    /// An Outlook message's subject, read from its `.msg` file in the background.
+    Subject,
     /// A picture's width and height ("4000 × 3000"), read from its header in the background.
     Dimensions,
     /// A video's or audio file's length ("3:07"), read from the file in the background.
@@ -96,7 +99,7 @@ impl Col {
     /// The columns only a zip has, after the others.
     pub(crate) const OF_ZIP: [Self; 2] = [Self::Packed, Self::Ratio];
 
-    pub(crate) const ALL: [Self; 13] = [
+    pub(crate) const ALL: [Self; 14] = [
         Self::Name,
         Self::Modified,
         Self::Created,
@@ -105,6 +108,7 @@ impl Col {
         Self::Extension,
         Self::Attributes,
         Self::LinkTarget,
+        Self::Subject,
         Self::Dimensions,
         Self::Length,
         Self::Location,
@@ -114,13 +118,14 @@ impl Col {
 
     /// The columns after Name in their default order. Size comes last, where it has always been;
     /// the newer ones sit between Type and Size.
-    pub(crate) const MOVABLE: [Self; 9] = [
+    pub(crate) const MOVABLE: [Self; 10] = [
         Self::Modified,
         Self::Created,
         Self::Type,
         Self::Extension,
         Self::Attributes,
         Self::LinkTarget,
+        Self::Subject,
         Self::Dimensions,
         Self::Length,
         Self::Size,
@@ -141,6 +146,7 @@ impl Col {
             Self::Extension => "extension",
             Self::Attributes => "attributes",
             Self::LinkTarget => "link_target",
+            Self::Subject => "subject",
             Self::Dimensions => "dimensions",
             Self::Length => "length",
             Self::Location => "location",
@@ -165,6 +171,7 @@ impl Col {
             Self::Extension => t!("col.extension"),
             Self::Attributes => attributes_title(),
             Self::LinkTarget => t!("col.link_target"),
+            Self::Subject => t!("col.subject"),
             Self::Dimensions => t!("col.dimensions"),
             // The preview's "Length" row names it already.
             Self::Length => t!("preview.duration"),
@@ -189,7 +196,10 @@ impl Col {
             Self::Attributes => S::Attributes,
             Self::Dimensions => S::Dimensions,
             Self::Length => S::Length,
-            Self::LinkTarget | Self::Location | Self::Packed | Self::Ratio => return None,
+            // Subject: only the messages on screen are read (`explorer/subject.rs`).
+            Self::LinkTarget | Self::Location | Self::Packed | Self::Ratio | Self::Subject => {
+                return None;
+            }
         })
     }
 
@@ -204,6 +214,7 @@ impl Col {
             Self::Extension => SHOW_EXTENSION.load(Ordering::Relaxed),
             Self::Attributes => SHOW_ATTRIBUTES.load(Ordering::Relaxed),
             Self::LinkTarget => SHOW_LINK_TARGET.load(Ordering::Relaxed),
+            Self::Subject => SHOW_SUBJECT.load(Ordering::Relaxed),
             Self::Dimensions => SHOW_DIMENSIONS.load(Ordering::Relaxed),
             Self::Length => SHOW_LENGTH.load(Ordering::Relaxed),
             Self::Location | Self::Packed | Self::Ratio => false,
@@ -221,6 +232,7 @@ impl Col {
             Self::Extension => settings.show_extension,
             Self::Attributes => settings.show_attributes,
             Self::LinkTarget => settings.show_link_target,
+            Self::Subject => settings.show_subject,
             Self::Dimensions => settings.show_dimensions,
             Self::Length => settings.show_length,
             Self::Location | Self::Packed | Self::Ratio => false,
@@ -238,6 +250,7 @@ impl Col {
             Self::Extension => &mut settings.show_extension,
             Self::Attributes => &mut settings.show_attributes,
             Self::LinkTarget => &mut settings.show_link_target,
+            Self::Subject => &mut settings.show_subject,
             Self::Dimensions => &mut settings.show_dimensions,
             Self::Length => &mut settings.show_length,
         })
@@ -257,6 +270,7 @@ impl Col {
             Self::Attributes if cfg!(unix) => theme::col_permissions(),
             Self::Attributes => theme::col_attributes(),
             Self::LinkTarget => theme::col_link_target(),
+            Self::Subject => theme::col_subject(),
             Self::Dimensions => theme::col_dimensions(),
             Self::Length => theme::col_length(),
             Self::Location => theme::col_location(),
@@ -685,6 +699,7 @@ pub(crate) fn apply(settings: &Settings, cx: &mut App) {
         (&SHOW_EXTENSION, settings.show_extension),
         (&SHOW_ATTRIBUTES, settings.show_attributes),
         (&SHOW_LINK_TARGET, settings.show_link_target),
+        (&SHOW_SUBJECT, settings.show_subject),
         (&SHOW_DIMENSIONS, settings.show_dimensions),
         (&SHOW_LENGTH, settings.show_length),
     ] {
@@ -821,6 +836,7 @@ mod tests {
                 Col::Extension,
                 Col::Attributes,
                 Col::LinkTarget,
+                Col::Subject,
                 Col::Dimensions,
                 Col::Length,
                 Col::Modified,
