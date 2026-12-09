@@ -76,6 +76,7 @@ mod sort_filter;
 mod sortopts;
 mod status_chip;
 mod status_total;
+mod subject;
 mod toolbar;
 mod top_bar;
 mod tree;
@@ -539,6 +540,12 @@ pub(crate) enum AppEvent {
         job: u64,
         batch: Vec<photos::Found>,
     },
+    /// Outlook messages' subjects the Subject column's reader found for the folder it was started
+    /// for (`token`, `explorer/subject.rs`).
+    Subjects {
+        token: u64,
+        found: Vec<subject::Found>,
+    },
     /// Pictures' widths and heights the Dimensions column's reader found for the folder it was
     /// started for (`token`, `explorer/dimensions.rs`).
     Dimensions {
@@ -908,6 +915,8 @@ pub(crate) struct Explorer {
     pub(crate) localized: localized_names::LocalizedNames,
     /// The Details view's divider drag and link targets (`details.rs` keeps them).
     details: details::DetailsView,
+    /// Message subjects of the Subject column (`subject.rs` keeps them).
+    subjects: subject::Subjects,
     /// Picture sizes of the Dimensions column and of a sort by it (`dimensions.rs` keeps them).
     dimensions: dimensions::Dimensions,
     /// The column view's parent column and divider drag (`columns.rs` keeps them).
@@ -1313,6 +1322,7 @@ impl Explorer {
             display: DisplayPrefs::new(&settings.read(cx).settings),
             localized: localized_names::LocalizedNames::default(),
             details: details::DetailsView::new(),
+            subjects: subject::Subjects::default(),
             dimensions: dimensions::Dimensions::default(),
             column_view: columns::ColumnView::new(),
             pending_drop: None,

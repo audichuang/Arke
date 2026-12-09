@@ -621,6 +621,7 @@ impl Explorer {
                 Some(LinkState::Known(target)) => text_w(target, theme::fs_12()),
                 _ => px(0.),
             },
+            Col::Subject => text_w(&self.subject_text(entry), theme::fs_12()),
             Col::Dimensions => text_w(&self.dimensions_text(entry), theme::fs_12()),
             // Only search results have it.
             Col::Location => px(0.),
@@ -699,6 +700,7 @@ impl Explorer {
                 Col::Extension => text_cell(col, shown_extension(entry)),
                 Col::Attributes => text_cell(col, entry.attribute_letters()),
                 Col::LinkTarget => self.link_target_cell(entry),
+                Col::Subject => text_cell(col, self.subject_text(entry)),
                 Col::Dimensions => text_cell(col, self.dimensions_text(entry)),
                 // Never listed after Name (Location only exists in search results).
                 Col::Name | Col::Location => div().into_any_element(),

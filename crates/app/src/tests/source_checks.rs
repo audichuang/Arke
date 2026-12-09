@@ -931,6 +931,10 @@ const SHARED_STATE: &[(&str, &str)] = &[
         "display preference: set only in prefs::apply, which bumps prefs::Revision",
     ),
     (
+        "prefs.rs SHOW_SUBJECT",
+        "display preference: set only in prefs::apply, which bumps prefs::Revision",
+    ),
+    (
         "prefs.rs SHOW_TYPE",
         "display preference: set only in prefs::apply, which bumps prefs::Revision",
     ),
@@ -1611,6 +1615,7 @@ const TEST_HOOKS: &[(&str, &str)] = &[
     ),
     ("app/explorer/scope.rs filter_menu_keys_for_test", INSIDE),
     ("app/explorer/scope.rs search_walk_for_test", OUTSIDE),
+    ("app/explorer/subject.rs subject_reads_for_test", INSIDE),
     ("app/explorer/top_bar.rs search_summary_for_test", DRAWN),
     ("app/explorer/tree.rs drop_dir_for_test", INSIDE),
     ("app/explorer/view.rs fit_for_test", DRAWN),

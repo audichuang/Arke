@@ -67,6 +67,10 @@ crc32fast = "1"
 aho-corasick = "1"
 memchr = "2"
 tar = "0.4"
+# Outlook .msg subjects for the Subject column (#495): Compound File Binary reader (MIT)
+cfb = "0.16"
+# Charsets of .eml subjects (big5, gb2312, iso-2022-jp...) for the Subject column (#495)
+encoding_rs = "0.8"
 # Office Open XML previews (.docx/.xlsx/.pptx): streaming XML reader, no DTD or entity expansion
 quick-xml = "0.42"
 # Text of PDFs for content search; defaults off (no rayon, no chrono)
