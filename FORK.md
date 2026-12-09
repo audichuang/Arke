@@ -11,13 +11,14 @@ Personal fork of Arke (`audichuang/Arke`, remote `origin`; upstream `Koimsurai/A
 
 ## Keeping rebases small
 
-- The branch is four commits, kept separate: the feature, the updater change, the fork CI (`.github/fork/`, `.github/workflows/fork-build.yml`), and these notes (`FORK.md`, `AGENTS.md`, `CLAUDE.md`). The last two add new files only.
+- The branch is five commits, kept separate: the Subject column, the updater change, the fork CI (`.github/fork/`, `.github/workflows/fork-build.yml`), these notes (`FORK.md`, `AGENTS.md`, `CLAUDE.md`), and the `subject:` search term. The CI and notes commits add new files only.
 - Fork code goes in new files. Upstream files carry only the lines that wire it in. New rows (enum variants, locale keys, settings) go just before `Dimensions`, where upstream doesn't add.
 - Lines that may conflict:
   - `prefs.rs`: the `ALL` and `MOVABLE` array lengths, and the `sort_column` arm with `Subject`.
   - `settings/read.rs`: `show_subject` in the `settings!` list. A field missing there doesn't compile, and only on Windows, so a clean rebase can still break the build.
   - `update.rs`: `Version::channel`'s `fork` arm.
   - `update_sig.rs`: `KEYS`. Keep the fork's key even if upstream rotates its own.
+  - The `subject:` wiring: `index_query.rs` (`content_subject` and its `"subject"` arm), `content.rs` (`subject_only` in `ContentMatcher` and `find_in`), `search.rs` and `explorer/filters.rs` (`ContentMatcher::for_query` and `wants` where upstream builds the matcher and calls `worth_reading`). The logic is in `mail_subject.rs`. A `subject:` search rides on the `content:` search, so upstream's changes there carry over.
   - `Cargo.lock`: take upstream's side, then `cargo update -p cfb --precise 0.16.0`.
 - Rebase on its own: `git fetch upstream && git rebase upstream/main`. Check the exit code and `git status`, then `git push --force-with-lease origin feat/msg-subject`.
 

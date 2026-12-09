@@ -15,7 +15,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::SystemTime;
 
-use arke_core::{Entry, EntryKind};
+use arke_core::Entry;
+use arke_core::mail_subject::{is_message, subject_of};
 use gpui::{Context, SharedString};
 
 use super::{AppEvent, Explorer, ViewMode, spawn_thread};
@@ -90,29 +91,6 @@ impl Subjects {
     /// Whether `entry` is a message worth reading: not known, not asked for already.
     fn missing(&self, entry: &Entry) -> bool {
         is_message(entry) && self.of(entry).is_none() && !self.pending.contains(&entry.name)
-    }
-}
-
-/// A `.msg` or `.eml` file with something in it that is on the disk (a cloud placeholder would be
-/// downloaded).
-fn is_message(entry: &Entry) -> bool {
-    let ext = entry.extension();
-    entry.kind == EntryKind::File
-        && !entry.is_cloud_placeholder()
-        && entry.size > 0
-        && (ext.eq_ignore_ascii_case("msg") || ext.eq_ignore_ascii_case("eml"))
-}
-
-/// The subject of the message at `path`, by its kind. Background thread.
-fn read_subject(fs: &dyn arke_core::Fs, path: &std::path::Path) -> Option<String> {
-    let eml = path
-        .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("eml"));
-    if eml {
-        let head = fs.read_head(path, arke_core::eml::HEAD_LEN).ok()?;
-        arke_core::eml::subject(&head)
-    } else {
-        arke_core::outlook_msg::subject(fs.open(path).ok()?)
     }
 }
 
@@ -230,7 +208,8 @@ fn read_all(
             if cancel.load(Ordering::Relaxed) {
                 return;
             }
-            let subject = read_subject(fs, &dir.join(&**name)).map(SharedString::from);
+            let subject =
+                subject_of(fs, &dir.join(&**name), *modified, *size).map(SharedString::from);
             found.push((Arc::clone(name), *modified, *size, subject));
         }
         if !send(found) {

@@ -97,6 +97,8 @@ pub use arke_formats::{
 };
 // Outlook .msg subjects for the Subject column (#495).
 pub use arke_formats::{eml, outlook_msg};
+// The `subject:` search term and the Subject column's reads (fork).
+pub mod mail_subject;
 
 pub mod archive;
 pub mod collate;
