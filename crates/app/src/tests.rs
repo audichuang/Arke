@@ -30,6 +30,8 @@ use crate::workspace::{CloseTab, NewTab, Workspace};
 
 mod a11y_tree;
 mod archive_password;
+// Fork: archive password rules.
+mod archive_rules;
 mod arrange;
 mod blank_disc;
 mod check_over_thumbnail;
