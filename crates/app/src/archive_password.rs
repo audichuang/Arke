@@ -4,6 +4,9 @@
 //! never saved, not copyable. A wrong one brings the dialog back at once (the password is checked
 //! before anything is extracted) with that said and the input empty, without the opening motion,
 //! so it reads as the same dialog staying open.
+//!
+//! Fork: a password the archive password rules found (`archive_rules`) is filled in and shown,
+//! for the user to confirm.
 
 use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyBinding,
