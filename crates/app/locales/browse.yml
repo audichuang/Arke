@@ -807,6 +807,38 @@ filter.contents_tip:
   it: Cerca nel contenuto dei file
   pl: Szukaj w zawartości plików
   uk: Шукати у вмісті файлів
+filter.subjects_tip:
+  en: Search email subjects
+  zh-TW: 只搜信件主旨
+  zh-CN: 只搜索邮件主题
+  de: In E-Mail-Betreffs suchen
+  es: Buscar en asuntos de correo
+  pt-BR: Pesquisar em assuntos de e-mail
+  ja: メールの件名を検索
+  ru: "Поиск по темам писем"
+  fr: "Rechercher dans les objets des e-mails"
+  ko: "이메일 제목에서 검색"
+  th: "ค้นหาในหัวเรื่องอีเมล"
+  vi: Tìm trong tiêu đề email
+  it: Cerca negli oggetti delle e-mail
+  pl: Szukaj w tematach e-maili
+  uk: Шукати в темах листів
+filter.subjects_desc:
+  en: "Finds text in the subject of .msg and .eml emails, typed after subject:"
+  zh-TW: "找出 .msg、.eml 信件主旨裡的文字，打在 subject: 後面"
+  zh-CN: "查找 .msg、.eml 邮件主题里的文字，输入在 subject: 后面"
+  de: "Findet Text im Betreff von .msg- und .eml-E-Mails, wenn er nach subject: eingegeben wird"
+  es: "Busca texto en el asunto de correos .msg y .eml, si se escribe después de subject:"
+  pt-BR: "Encontra texto no assunto de e-mails .msg e .eml, digitado após subject:"
+  ja: "subject: の後に入力すると、.msg と .eml メールの件名からテキストを検索します"
+  ru: "Ищет текст в темах писем .msg и .eml; вводится после subject:"
+  fr: "Trouve du texte dans l'objet des e-mails .msg et .eml, saisi après subject:"
+  ko: "subject: 뒤에 입력하면 .msg와 .eml 이메일 제목에서 텍스트를 찾습니다"
+  th: "ค้นหาข้อความในหัวเรื่องของอีเมล .msg และ .eml เมื่อพิมพ์หลัง subject:"
+  vi: "Tìm văn bản trong tiêu đề email .msg và .eml, gõ sau subject:"
+  it: "Trova testo nell'oggetto delle e-mail .msg ed .eml, scritto dopo subject:"
+  pl: "Znajduje tekst w temacie e-maili .msg i .eml, wpisany po subject:"
+  uk: "Шукає текст у темі листів .msg і .eml, введений після subject:"
 filter.contents_unavailable:
   en: "Not available for This PC: the index only knows names"
   zh-TW: "整台電腦無法使用：索引只有檔名"
