@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::content::{ContentMatcher, worth_reading};
+use arke_core::content::ContentMatcher;
 use arke_core::filter::filter_by_query;
 use arke_core::index_query::{
     self as iq, DatePreset, Facet, FacetState, Query, SizePreset, TypeFilter,
@@ -797,7 +797,7 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) {
         let (Some(matcher), Some(dir)) = (
-            query.content_needle().and_then(ContentMatcher::new),
+            ContentMatcher::for_query(&query),
             self.model.as_ref().map(|m| m.path.clone()),
         ) else {
             return;
@@ -837,7 +837,7 @@ impl Explorer {
             let candidates: Vec<Entry> = filter_by_query(&entries, &query)
                 .unwrap_or_default()
                 .into_iter()
-                .filter(worth_reading)
+                .filter(|entry| matcher.wants(entry))
                 .collect();
             total.store(candidates.len(), Ordering::Relaxed);
             let _ = tx.send(Found::Progress);
