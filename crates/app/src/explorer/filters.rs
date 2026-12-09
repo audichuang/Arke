@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::content::{ContentMatcher, worth_reading};
+use arke_core::content::ContentMatcher;
 use arke_core::filter::NameHits;
 use arke_core::index_query::{
     self as iq, DatePreset, Facet, FacetState, Query, SizePreset, TypeFilter,
@@ -422,7 +422,7 @@ impl Explorer {
     }
 
     pub(crate) fn toggle_contents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let on = !iq::has_content_term(&self.query);
+        let on = !self.contents_on();
         let text = iq::set_content_search(&self.query, on);
         // Empty `content:""`: put the caret between the quotes, ready to type.
         let empty = on && text.ends_with("\"\"");
@@ -443,7 +443,7 @@ impl Explorer {
 
     /// Why Contents can't be used here: whole-PC search only knows names, and elsewhere see
     /// [`no_contents`].
-    fn contents_unavailable(&self) -> Option<Cow<'static, str>> {
+    pub(super) fn contents_unavailable(&self) -> Option<Cow<'static, str>> {
         if self.scope() == Scope::Computer {
             Some(t!("filter.contents_unavailable"))
         } else {
@@ -591,6 +591,8 @@ impl Explorer {
                     .children(buttons),
             )
             .child(self.contents_row(cursor == Some(PanelItem::Contents), cx))
+            // Fork: `subject:`.
+            .child(self.subjects_row(cursor == Some(PanelItem::Subjects), cx))
             .into_any_element()
     }
 
@@ -788,7 +790,7 @@ impl Explorer {
 
     /// "Search file contents" switch, with what it does or why it can't be used here.
     fn contents_row(&self, at: bool, cx: &mut Context<Self>) -> AnyElement {
-        let on = iq::has_content_term(&self.query);
+        let on = self.contents_on();
         let usable = self.contents_usable();
         let label = t!("filter.contents_tip").into_owned();
         let detail = self
@@ -911,7 +913,7 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) {
         let (Some(matcher), Some(dir)) = (
-            query.content_needle().and_then(ContentMatcher::new),
+            ContentMatcher::for_query(&query),
             self.model.as_ref().map(|m| m.path.clone()),
         ) else {
             return;
@@ -1007,7 +1009,10 @@ impl Reading {
     /// waits on a round trip: several are read at once. Matches carry their place in the folder,
     /// so the list keeps the folder's order. Whether there was a match.
     fn read_files(&self, files: Vec<Entry>, similar: bool) -> bool {
-        let files: Vec<Entry> = files.into_iter().filter(worth_reading).collect();
+        let files: Vec<Entry> = files
+            .into_iter()
+            .filter(|entry| self.matcher.wants(entry))
+            .collect();
         self.total.fetch_add(files.len(), Ordering::Relaxed);
         let _ = self.tx.send(Found::Progress);
         let readers = if arke_core::fs::is_network_path(&self.dir) {
@@ -1030,7 +1035,9 @@ impl Reading {
                             return;
                         }
                         let path = self.dir.join(&*entry.name);
-                        let hit = self.matcher.find_in(&*self.fs, &path, &self.cancel);
+                        let hit = self
+                            .matcher
+                            .find_in_entry(&*self.fs, &path, entry, &self.cancel);
                         self.read.fetch_add(1, Ordering::Relaxed);
                         if hit.is_some() {
                             found.store(true, Ordering::Relaxed);

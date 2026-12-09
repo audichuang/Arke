@@ -896,7 +896,7 @@ fn walk_tree(
     // know which files are cloud placeholders, which the walk never reads (reading one downloads
     // it), and nothing else decides what's read.
     let index = spec.index.as_ref();
-    let Some(matcher) = spec.query.content_needle().and_then(ContentMatcher::new) else {
+    let Some(matcher) = ContentMatcher::for_query(&spec.query) else {
         let mut buf = String::new();
         gather(
             fs,
@@ -930,7 +930,7 @@ fn walk_tree(
                         return;
                     }
                     let path = spec.root.join(&rel);
-                    let line = matcher.find_in(&**fs, &path, cancel);
+                    let line = matcher.find_in_entry(&**fs, &path, &entry, cancel);
                     progress.read.fetch_add(1, Ordering::Relaxed);
                     let Some(line) = line else {
                         continue;
@@ -958,7 +958,7 @@ fn walk_tree(
             progress,
             &mut |came| {
                 let entry = came.entry();
-                if !crate::content::worth_reading(&entry) {
+                if !matcher.wants(&entry) {
                     return ControlFlow::Continue(());
                 }
                 if let Some(p) = &name_pattern
@@ -1271,6 +1271,9 @@ fn spawn_listers(
 mod tests {
     use super::*;
     use crate::fake::FakeFs;
+
+    // Fork: `subject:`.
+    mod subject_search;
 
     fn file(name: &str) -> Entry {
         Entry::new(name, EntryKind::File, 1, None, 0)

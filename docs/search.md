@@ -16,6 +16,7 @@ exact matches only. Filters can also be typed and combined:
 | `file:` / `folder:` | `folder: photos` | Only files or only folders |
 | `folder\name` | `docs\report` | Name inside a folder whose name matches `docs` |
 | `content:` | `content:"due date"` | Text inside files, including PDF and Office documents (this folder and subfolders) |
+| `subject:` | `subject:invoice` | Subject of Outlook `.msg` and `.eml` emails (this folder and subfolders; can't be combined with `content:`) |
 
 Wildcards work as in File Explorer, in every scope: `*` stands for any run of characters (or none)
 and `?` for exactly one, and the pattern covers the whole name, in any case. `report*` finds names

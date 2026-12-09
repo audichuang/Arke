@@ -106,6 +106,8 @@ pub(crate) enum PanelItem {
     Filter(Facet),
     ClearFilters,
     Contents,
+    /// Fork: "Search email subjects".
+    Subjects,
 }
 
 /// The search panel's own state: the filter menu open in it and its highlighted row, the
@@ -546,6 +548,7 @@ impl Explorer {
         }
         rows.push(filters);
         rows.push(vec![PanelItem::Contents]);
+        rows.push(vec![PanelItem::Subjects]);
         rows
     }
 
@@ -653,6 +656,11 @@ impl Explorer {
             PanelItem::Contents => {
                 if self.contents_usable() {
                     self.toggle_contents(window, cx);
+                }
+            }
+            PanelItem::Subjects => {
+                if self.subjects_usable() {
+                    self.toggle_subjects(window, cx);
                 }
             }
             PanelItem::IndexService => {
