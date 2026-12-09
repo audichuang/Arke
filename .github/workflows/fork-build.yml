@@ -1,0 +1,115 @@
+# Fork only (not upstream): builds a Windows x64 exe of this fork's branches for trying them.
+# Upstream's workflows are disabled on the fork (gh workflow disable) rather than deleted, so
+# syncing with upstream doesn't conflict. Built with plain cargo, not `cargo xtask build`:
+# ARKE_RELEASES_REPO stays empty, so the exe never updates itself back to upstream's release.
+# A v<upstream version>-fork.<n> tag (v0.12.1-fork.1) also publishes a release with the exe, once
+# the build, the screenshot and the tests pass. Upstream's release.yml also starts on it and stops
+# at its tag check (it only takes v1.2.3 and v1.2.3-rc.N); it is disabled on the fork.
+name: fork-build
+
+on:
+  push:
+    branches: ["feat/**"]
+    tags: ["v*-fork.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: rust-lld
+
+jobs:
+  build:
+    name: build x64
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: fork-build
+      - name: version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: echo "ARKE_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: build
+        run: cargo build --locked --profile release-fast -p arke-app --bin arke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arke-x64-${{ github.sha }}
+          path: target/release-fast/arke.exe
+          if-no-files-found: error
+          retention-days: 14
+      # The Subject column on a folder of sample messages, for checking it without Windows.
+      - name: screenshot
+        shell: powershell
+        run: ./.github/fork/subject-shot.ps1 -Exe target/release-fast/arke.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shots-${{ github.sha }}
+          path: shots
+          retention-days: 14
+
+  check:
+    name: clippy and tests
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: fork-check
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-nextest
+      - name: clippy
+        run: cargo clippy --locked -p arke-formats -p arke-core -p arke-app --all-targets -- -D warnings
+      - name: tests
+        run: cargo nextest run --locked -p arke-formats -p arke-core -p arke-app --profile ci
+
+  release:
+    name: publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: arke-x64-${{ github.sha }}
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shots-${{ github.sha }}
+          path: shots
+      - name: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          exe="arke-${version}-x64.exe"
+          mv dist/arke.exe "dist/${exe}"
+          (cd dist && sha256sum "${exe}" > "${exe}.sha256")
+          cp shots/subject-column.png dist/
+          cat > notes.md <<EOF
+          Unofficial build of [Koimsurai/Arke](https://github.com/Koimsurai/Arke) with a Subject column for Outlook \`.msg\` files ([#495](https://github.com/Koimsurai/Arke/issues/495)): right-click the Details header to turn it on.
+
+          - Windows x64, portable exe, not signed (SmartScreen warns).
+          - Doesn't update itself. Quit an installed Arke from the tray first, or it opens folders instead.
+          EOF
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --latest \
+            --title "Arke fork ${version}" --notes-file notes.md \
+            "dist/${exe}" "dist/${exe}.sha256" dist/subject-column.png
