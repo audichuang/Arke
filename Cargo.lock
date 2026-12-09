@@ -367,6 +367,9 @@ dependencies = [
 name = "arke-formats"
 version = "0.12.2"
 dependencies = [
+ "base64",
+ "cfb",
+ "encoding_rs",
  "jiff",
  "log",
  "pulldown-cmark",
@@ -1096,6 +1099,17 @@ dependencies = [
  "jobserver",
  "libc",
  "shlex",
+]
+
+[[package]]
+name = "cfb"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fef29b910ef2b9dbecc60168d1568d643c633b0518af970c17e83bd5f6e2c94f"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
 ]
 
 [[package]]

@@ -1829,6 +1829,17 @@ col.link_target:
   ru: "Объект ссылки"
   fr: "Cible du lien"
   ko: "링크 대상"
+col.subject:
+  en: Subject
+  zh-TW: 主旨
+  zh-CN: 主题
+  de: Betreff
+  es: Asunto
+  pt-BR: Assunto
+  ja: 件名
+  ru: "Тема"
+  fr: "Objet"
+  ko: "제목"
 col.dimensions:
   en: Dimensions
   zh-TW: 影像尺寸
