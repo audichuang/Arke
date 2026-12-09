@@ -864,6 +864,7 @@ pub(crate) struct ColumnWidths {
     pub(crate) extension: Option<u16>,
     pub(crate) attributes: Option<u16>,
     pub(crate) link_target: Option<u16>,
+    pub(crate) subject: Option<u16>,
     pub(crate) dimensions: Option<u16>,
     pub(crate) length: Option<u16>,
     pub(crate) bitrate: Option<u16>,
@@ -891,6 +892,7 @@ impl ColumnWidths {
             Col::Extension => self.extension,
             Col::Attributes => self.attributes,
             Col::LinkTarget => self.link_target,
+            Col::Subject => self.subject,
             Col::Dimensions => self.dimensions,
             Col::Length => self.length,
             Col::Bitrate => self.bitrate,
@@ -911,6 +913,7 @@ impl ColumnWidths {
             Col::Extension => &mut self.extension,
             Col::Attributes => &mut self.attributes,
             Col::LinkTarget => &mut self.link_target,
+            Col::Subject => &mut self.subject,
             Col::Dimensions => &mut self.dimensions,
             Col::Length => &mut self.length,
             Col::Bitrate => &mut self.bitrate,
@@ -1389,6 +1392,8 @@ pub(crate) struct Settings {
     pub(crate) show_extension: bool,
     pub(crate) show_attributes: bool,
     pub(crate) show_link_target: bool,
+    /// Subject column (Outlook messages), hidden by default.
+    pub(crate) show_subject: bool,
     pub(crate) show_dimensions: bool,
     pub(crate) show_length: bool,
     pub(crate) show_bitrate: bool,
@@ -1643,6 +1648,7 @@ impl Default for Settings {
             show_extension: false,
             show_attributes: false,
             show_link_target: false,
+            show_subject: false,
             show_dimensions: false,
             show_length: false,
             show_bitrate: false,
@@ -4932,6 +4938,7 @@ mod tests {
                 "modified",
                 "name",
                 "size",
+                "subject",
                 "type"
             ]
         );
