@@ -14,6 +14,7 @@
 //! | `file:`, `folder:` | files only / folders only |
 //! | `type:image`, `type:document;video` | file type ([`TypeFilter`]; `type:folder` is folders only) |
 //! | `content:invoice`, `content:"due date"` | text inside files (this folder and subfolders only) |
+//! | `subject:invoice` | email subject of `.msg` / `.eml` files (fork; a content search, see `mail_subject`) |
 //!
 //! Unknown `xxx:` is treated as part of the name. With filters but no name, results are
 //! listed newest first. Quotes keep spaces inside one term. Pure computation, no file system
@@ -160,6 +161,8 @@ pub struct Query {
     /// Explorer-style name patterns (`*.*`, `a*b`, `x?`), compiled once by [`Self::parse`]; a
     /// name must match all of them. Filters like the rest: a walk applies them as it goes.
     pub globs: Vec<Wildcard>,
+    /// The content text came from `subject:`: only email subjects are searched (fork).
+    pub content_subject: bool,
     /// How the name text matches (not part of the typed text; [`Self::parse`] gives
     /// [`NameMatch::Any`]).
     pub names: NameMatch,
@@ -330,6 +333,7 @@ impl Query {
             && self.types == other.types
             && self.globs == other.globs
             && self.content_needle() == other.content_needle()
+            && self.content_subject == other.content_subject
     }
 
     /// Whether an item passes the filters (fuzzy name matching not included). `modified` is
@@ -435,6 +439,11 @@ impl Query {
             }
             "content" => {
                 self.content = Some(value.replace('"', ""));
+                true
+            }
+            "subject" => {
+                self.content = Some(value.replace('"', ""));
+                self.content_subject = true;
                 true
             }
             _ => false,
