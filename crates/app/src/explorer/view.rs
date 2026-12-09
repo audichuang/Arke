@@ -259,6 +259,7 @@ impl Explorer {
         self.sync_video(window, cx);
         self.sync_parent_column();
         self.sync_link_targets();
+        self.sync_subjects();
         self.sync_dimensions(cx);
         self.sync_folder_sizes(cx);
         self.sync_status_total();

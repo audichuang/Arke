@@ -17,11 +17,13 @@
 )]
 
 pub mod design;
+pub mod eml;
 pub mod epub;
 pub mod exif;
 pub mod highlight;
 pub mod markdown;
 pub mod office;
+pub mod outlook_msg;
 pub mod photo_header;
 pub mod raw;
 pub mod text;
