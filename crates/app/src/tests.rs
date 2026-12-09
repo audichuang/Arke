@@ -104,6 +104,7 @@ mod small_behaviors;
 mod sort_options;
 mod status_chip;
 mod stuck_drag;
+mod subject_column;
 mod tab_drag;
 mod tab_menu;
 mod tab_strip;
