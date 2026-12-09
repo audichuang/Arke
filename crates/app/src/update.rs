@@ -57,7 +57,8 @@ impl Version {
     /// Channel of this version (from the pre-release tag).
     pub(crate) fn channel(&self) -> Channel {
         match self.pre.first().map(String::as_str) {
-            None => Channel::Stable,
+            // This fork's releases (`0.12.1-fork.1`) are its stable ones.
+            None | Some("fork") => Channel::Stable,
             Some("rc") => Channel::Rc,
             Some(_) => Channel::Nightly,
         }
