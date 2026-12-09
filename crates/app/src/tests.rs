@@ -65,6 +65,7 @@ mod focus_back_by_size;
 mod folder_merge;
 mod folder_views;
 mod follow_rename;
+mod fork_update;
 mod held_up;
 mod hover_tip;
 mod idle;
