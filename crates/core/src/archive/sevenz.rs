@@ -113,7 +113,7 @@ pub(super) fn scan(
 }
 
 /// The block the content of entry `index` is in; `None` when it has none.
-fn block_of(archive: &Archive, index: usize) -> Option<usize> {
+pub(super) fn block_of(archive: &Archive, index: usize) -> Option<usize> {
     let blocks = &archive.stream_map.file_block_index;
     blocks.get(index).copied().flatten()
 }
@@ -342,7 +342,7 @@ const PASSWORD_PROBE: u64 = 1 << 20;
 
 /// Decodes the start of the first file in the encrypted `block` with `password`, writing nothing: a
 /// wrong password fails here, before any file is extracted.
-fn check_password(
+pub(super) fn check_password(
     reader: &mut (impl Read + Seek),
     header: &Archive,
     block: usize,
