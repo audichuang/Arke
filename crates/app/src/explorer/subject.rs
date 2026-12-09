@@ -15,7 +15,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::SystemTime;
 
-use arke_core::{Entry, EntryKind};
+use arke_core::Entry;
+use arke_core::mail_subject::{is_message, subject_of};
 use gpui::{Context, SharedString};
 
 use super::{AppEvent, Explorer, ViewMode, spawn_thread};
@@ -93,29 +94,6 @@ impl Subjects {
     }
 }
 
-/// A `.msg` or `.eml` file with something in it that is on the disk (a cloud placeholder would be
-/// downloaded).
-fn is_message(entry: &Entry) -> bool {
-    let ext = entry.extension();
-    entry.kind == EntryKind::File
-        && !entry.is_cloud_placeholder()
-        && entry.size > 0
-        && (ext.eq_ignore_ascii_case("msg") || ext.eq_ignore_ascii_case("eml"))
-}
-
-/// The subject of the message at `path`, by its kind. Background thread.
-fn read_subject(fs: &dyn arke_core::Fs, path: &std::path::Path) -> Option<String> {
-    let eml = path
-        .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("eml"));
-    if eml {
-        let head = fs.read_head(path, arke_core::eml::HEAD_LEN).ok()?;
-        arke_core::eml::subject(&head)
-    } else {
-        arke_core::outlook_msg::subject(fs.open(path).ok()?)
-    }
-}
-
 impl Explorer {
     /// The column's text for `entry`: a message's subject once read; empty for anything else.
     pub(super) fn subject_text(&self, entry: &Entry) -> SharedString {
@@ -128,7 +106,7 @@ impl Explorer {
     /// The column's text for a screen reader, which reads it with its row as it reads the other
     /// columns: the subject once read, while the column is shown.
     pub(super) fn subject_read(&self, entry: &Entry) -> Option<SharedString> {
-        if !Col::Subject.shown() || self.view_mode != ViewMode::Details || self.search.mode {
+        if !self.col_shown(Col::Subject) || self.view_mode != ViewMode::Details || self.search.mode {
             return None;
         }
         Some(self.subject_text(entry)).filter(|text| !text.is_empty())
@@ -137,7 +115,7 @@ impl Explorer {
     /// Before each render: while the column is shown (Details), read the subjects of the messages
     /// on screen on a background thread.
     pub(super) fn sync_subjects(&mut self) {
-        let shown = Col::Subject.shown() && self.view_mode == ViewMode::Details;
+        let shown = self.col_shown(Col::Subject) && self.view_mode == ViewMode::Details;
         if self.search.mode || !shown {
             self.subjects.stop();
             return;
@@ -230,7 +208,8 @@ fn read_all(
             if cancel.load(Ordering::Relaxed) {
                 return;
             }
-            let subject = read_subject(fs, &dir.join(&**name)).map(SharedString::from);
+            let subject =
+                subject_of(fs, &dir.join(&**name), *modified, *size).map(SharedString::from);
             found.push((Arc::clone(name), *modified, *size, subject));
         }
         if !send(found) {

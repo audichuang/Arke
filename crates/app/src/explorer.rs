@@ -107,6 +107,7 @@ pub(crate) use sortopts::{GroupPick, SORT_COLUMNS, group_picks};
 mod status_chip;
 mod status_total;
 mod subject;
+mod subject_filter;
 pub(crate) mod tagging;
 mod toolbar;
 mod top_bar;

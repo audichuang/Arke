@@ -326,7 +326,9 @@ fn clicking_the_search_box_starts_on_the_default_scope(cx: &mut TestAppContext) 
     };
     let click_list = |cx: &mut VisualTestContext| {
         let list = view.update(cx, |v, _| v.list_bounds_for_test());
-        cx.simulate_click(list.center(), Modifiers::none());
+        // Fork: low in the list, below the search panel, which the subjects row makes taller.
+        let at = gpui::point(list.center().x, list.bottom() - px(16.));
+        cx.simulate_click(at, Modifiers::none());
         cx.run_until_parked();
     };
 
