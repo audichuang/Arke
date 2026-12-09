@@ -42,7 +42,8 @@ fn zip_opens(source: Source, password: &str) -> bool {
     let Ok(mut zip) = zip::ZipArchive::new(BufReader::new(source)) else {
         return false;
     };
-    // Every encrypted entry's check value, as `extract` checks them, then the smallest decoded.
+    // Every encrypted entry's check value, as `extract` checks them, then the smallest one with
+    // data decoded: an empty entry has no data to check beyond that value (one byte for ZipCrypto).
     let mut smallest: Option<(usize, u64)> = None;
     for i in 0..zip.len() {
         let Ok(entry) = zip.by_index_data(i) else {
@@ -56,12 +57,12 @@ fn zip_opens(source: Source, password: &str) -> bool {
         if zip.by_index_decrypt(i, password.as_bytes()).is_err() {
             return false;
         }
-        if smallest.is_none_or(|(_, s)| size < s) {
+        if size > 0 && smallest.is_none_or(|(_, s)| size < s) {
             smallest = Some((i, size));
         }
     }
     let Some((i, _)) = smallest else {
-        // Nothing encrypted: any password "opens" it.
+        // Nothing encrypted, or only empty files: the check values are all there is.
         return true;
     };
     let Ok(entry) = zip.by_index_decrypt(i, password.as_bytes()) else {
