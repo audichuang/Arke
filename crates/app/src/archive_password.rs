@@ -46,6 +46,8 @@ pub(crate) struct PasswordAsk {
     pub(crate) parent: std::path::PathBuf,
     /// As administrator, which the user agreed to.
     pub(crate) as_admin: bool,
+    /// What the archive password rules found (fork).
+    pub(crate) hit: arke_core::archive_rules::RuleHit,
 }
 
 /// Something in the background that stopped for a password and waits for the answer.
@@ -66,6 +68,8 @@ pub(crate) enum ArchivePasswordEvent {
     Submit(String),
     /// Cancelled or closed.
     Closed,
+    /// Open the archive password rules (fork); the dialog stays.
+    EditRules,
 }
 
 pub(crate) struct ArchivePasswordDialog {
@@ -81,6 +85,8 @@ pub(crate) struct ArchivePasswordDialog {
     ok: String,
     focus: FocusHandle,
     password: Entity<TextInput>,
+    /// What the archive password rules found (fork).
+    rules: crate::archive_rules::RulesNote,
     _input: Subscription,
 }
 
@@ -96,12 +102,17 @@ impl ArchivePasswordDialog {
     pub(crate) fn new(
         name: String,
         wrong: bool,
+        hit: arke_core::archive_rules::RuleHit,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let password = cx.new(|cx| {
             let mut input = TextInput::new("", cx);
-            input.set_masked(true, cx);
+            // Fork: a password the rules found is filled in, shown, to be confirmed.
+            input.set_masked(hit.found.is_none(), cx);
+            if let Some(found) = &hit.found {
+                input.set_text(found.password.clone(), cx);
+            }
             input
         });
         let input = cx.subscribe_in(&password, window, Self::on_input);
@@ -114,6 +125,7 @@ impl ArchivePasswordDialog {
             ok: t!("archive_password.ok").into_owned(),
             focus: cx.focus_handle(),
             password,
+            rules: crate::archive_rules::RulesNote { hit, opened: false },
             _input: input,
         }
     }
@@ -199,6 +211,14 @@ impl Render for ArchivePasswordDialog {
                 .gap(theme::s_4())
                 .child(label(t!("net.password").into_owned()))
                 .child(field(&self.password, window, cx)),
+        )
+        .child(
+            self.rules
+                .render(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    this.rules.opened = true;
+                    cx.emit(ArchivePasswordEvent::EditRules);
+                    cx.notify();
+                })),
         )
         .when(crate::a11y::active(), |d| {
             d.child(crate::a11y::end_label_scope())

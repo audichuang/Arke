@@ -1,0 +1,46 @@
+_version: 2
+# UI text: archive password rules (fork), shown in the archive password dialog.
+archive_rules.found:
+  en: "The rule “%{rule}” found this password, and it opens the archive."
+  zh-TW: 依規則「%{rule}」找到這個密碼，已確認打得開。
+  zh-CN: 按规则“%{rule}”找到这个密码，已确认能打开。
+  de: "Die Regel „%{rule}“ hat dieses Kennwort gefunden; es öffnet das Archiv."
+  es: "La regla «%{rule}» encontró esta contraseña y abre el archivo."
+  pt-BR: "A regra “%{rule}” encontrou esta senha, e ela abre o arquivo."
+  ja: ルール「%{rule}」でこのパスワードが見つかり、開けることを確認しました。
+  ru: "Правило «%{rule}» нашло этот пароль, и он открывает архив."
+  fr: "La règle « %{rule} » a trouvé ce mot de passe, qui ouvre l’archive."
+  ko: "규칙 “%{rule}”(으)로 이 암호를 찾았고, 열리는 것을 확인했습니다."
+archive_rules.none_opened:
+  en: "None of the %{count} passwords from your rules opens it."
+  zh-TW: 依規則算出的 %{count} 個密碼都打不開。
+  zh-CN: 按规则算出的 %{count} 个密码都打不开。
+  de: "Keines der %{count} Kennwörter aus Ihren Regeln öffnet es."
+  es: "Ninguna de las %{count} contraseñas de tus reglas lo abre."
+  pt-BR: "Nenhuma das %{count} senhas das suas regras o abre."
+  ja: ルールから求めた %{count} 個のパスワードでは開けませんでした。
+  ru: "Ни один из паролей по вашим правилам (%{count}) не подошел."
+  fr: "Aucun des %{count} mots de passe de vos règles ne l’ouvre."
+  ko: "규칙으로 만든 암호 %{count}개로는 열리지 않습니다."
+archive_rules.opened:
+  en: "Opened in your text editor. Save, then extract again to use the rules."
+  zh-TW: 已用文字編輯器開啟。存檔後重新解壓縮，就會套用規則。
+  zh-CN: 已用文本编辑器打开。保存后重新解压，即可应用规则。
+  de: "Im Texteditor geöffnet. Speichern Sie, und extrahieren Sie erneut, um die Regeln anzuwenden."
+  es: "Abierto en tu editor de texto. Guarda y vuelve a extraer para usar las reglas."
+  pt-BR: "Aberto no editor de texto. Salve e extraia de novo para usar as regras."
+  ja: テキスト エディターで開きました。保存してからもう一度展開すると、ルールが使われます。
+  ru: "Открыто в текстовом редакторе. Сохраните и извлеките снова, чтобы применить правила."
+  fr: "Ouvert dans votre éditeur de texte. Enregistrez, puis extrayez à nouveau pour appliquer les règles."
+  ko: "텍스트 편집기에서 열었습니다. 저장한 뒤 다시 압축을 풀면 규칙이 적용됩니다."
+archive_rules.edit:
+  en: "Password rules…"
+  zh-TW: 密碼規則…
+  zh-CN: 密码规则…
+  de: "Kennwortregeln…"
+  es: "Reglas de contraseña…"
+  pt-BR: "Regras de senha…"
+  ja: パスワードのルール…
+  ru: "Правила паролей…"
+  fr: "Règles de mot de passe…"
+  ko: "암호 규칙…"
