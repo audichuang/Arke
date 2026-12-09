@@ -5,6 +5,59 @@ use super::*;
 use crate::prefs::Col;
 use crate::settings::SettingsStore;
 
+/// Fork: the panel's subjects switch writes `subject:""` with the caret inside, takes turns with
+/// the contents switch, and finds messages by subject in this folder.
+#[gpui::test]
+fn subjects_switch_writes_a_subject_term(cx: &mut TestAppContext) {
+    let dir = r"C:\subjsw";
+    let fs = FakeFs::new();
+    let mail = arke_core::outlook_msg::fixtures::message("Invoice 42");
+    let other = arke_core::outlook_msg::fixtures::message("Lunch");
+    fs.insert_dir(
+        dir,
+        vec![
+            file("a.msg", mail.len() as u64),
+            file("b.msg", other.len() as u64),
+            file("invoice.txt", 3),
+        ],
+    );
+    fs.set_content(format!(r"{dir}\a.msg"), mail);
+    fs.set_content(format!(r"{dir}\b.msg"), other);
+    fs.set_content(format!(r"{dir}\invoice.txt"), b"abc".to_vec());
+    let (view, cx) = setup(cx, fs, Arc::new(FakeShell::default()), dir);
+    wait_until(cx, &view, "load", loaded(dir));
+    cx.dispatch_action(FocusFilter);
+    let query = |cx: &mut VisualTestContext| view.update(cx, |v, _| v.query.clone());
+    let subjects = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| view.update(cx, |v, cx| v.toggle_subjects(window, cx)));
+    };
+    subjects(cx);
+    assert_eq!(query(cx), r#"subject:"""#);
+    cx.simulate_input("invoice");
+    assert_eq!(
+        query(cx),
+        r#"subject:"invoice""#,
+        "typed between the quotes"
+    );
+    wait_until_ticking(cx, &view, "subject matches in this folder", |v| {
+        view_names(v) == ["a.msg"] && !v.content_searching()
+    });
+    assert!(
+        !view.update(cx, |v, _| v.contents_on()),
+        "one switch on at a time"
+    );
+    cx.update(|window, cx| view.update(cx, |v, cx| v.toggle_contents(window, cx)));
+    assert_eq!(
+        query(cx),
+        r#"content:"invoice""#,
+        "the contents switch takes the text"
+    );
+    subjects(cx);
+    assert_eq!(query(cx), r#"subject:"invoice""#);
+    subjects(cx);
+    assert_eq!(query(cx), "invoice", "off: the text is name text again");
+}
+
 fn change_settings(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings::Settings)) {
     cx.update(|_, cx| {
         SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx));
