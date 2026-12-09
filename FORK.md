@@ -1,6 +1,6 @@
 # Maintaining this fork
 
-Personal fork of Arke (`audichuang/Arke`, remote `origin`; upstream `Koimsurai/Arke`, remote `upstream`). It adds a Details-view Subject column for `.msg` and `.eml` files (upstream #495) and points the built-in updater at this fork's releases. Only Windows x64 is built. Read this before rebasing or releasing.
+Personal fork of Arke (`audichuang/Arke`, remote `origin`; upstream `Koimsurai/Arke`, remote `upstream`). It adds a Details-view Subject column for `.msg` and `.eml` files (upstream #495) points the built-in updater at this fork's releases, and tries passwords worked out from an archive's name before asking for one (`%APPDATA%\Arke\archive_passwords.txt`). Only Windows x64 is built. Read this before rebasing or releasing.
 
 ## Red lines
 
@@ -11,7 +11,7 @@ Personal fork of Arke (`audichuang/Arke`, remote `origin`; upstream `Koimsurai/A
 
 ## Keeping rebases small
 
-- The branch is five commits, kept separate: the Subject column, the updater change, the fork CI (`.github/fork/`, `.github/workflows/fork-build.yml`), these notes (`FORK.md`, `AGENTS.md`, `CLAUDE.md`), and the `subject:` search term. The CI and notes commits add new files only.
+- The branch is six commits, kept separate: the Subject column, the updater change, the fork CI (`.github/fork/`, `.github/workflows/fork-build.yml`), these notes (`FORK.md`, `AGENTS.md`, `CLAUDE.md`), the `subject:` search term, and the archive password rules. The CI and notes commits add new files only.
 - Fork code goes in new files. Upstream files carry only the lines that wire it in. New rows (enum variants, locale keys, settings) go just before `Dimensions`, where upstream doesn't add.
 - Lines that may conflict:
   - `prefs.rs`: the `ALL` and `MOVABLE` array lengths, and the `sort_column` arm with `Subject`.
@@ -19,7 +19,8 @@ Personal fork of Arke (`audichuang/Arke`, remote `origin`; upstream `Koimsurai/A
   - `update.rs`: `Version::channel`'s `fork` arm.
   - `update_sig.rs`: `KEYS`. Keep the fork's key even if upstream rotates its own.
   - The `subject:` wiring: `index_query.rs` (`content_subject` and its `"subject"` arm), `content.rs` (`subject_only` in `ContentMatcher` and `find_in`), `search.rs` and `explorer/filters.rs` (`ContentMatcher::for_query` and `wants` where upstream builds the matcher and calls `worth_reading`). The logic is in `mail_subject.rs`. A `subject:` search rides on the `content:` search, so upstream's changes there carry over. The search panel's subjects switch (`explorer/subject_filter.rs`) is wired in `explorer/filters.rs` (`contents_on` where upstream reads `has_content_term` for its switch, `subjects_row` under `contents_row`), `explorer/scope.rs` (`PanelItem::Subjects`, its row and its Enter arm) and `tests/search.rs` (`panel_name`).
-  - `Cargo.lock`: take upstream's side, then `cargo update -p cfb --precise 0.16.0`.
+  - The archive password rules: `archive_password.rs` (`hit` in `PasswordAsk`, the dialog's `rules` field, prefill and `rules.render` child, the `EditRules` event), `workspace/dialogs.rs` (`ask_password` passes `hit`; `on_archive_password` handles `EditRules` before taking the slot), `explorer/menu/archive.rs` (`handle_extract_done` calls `ask_archive_password` instead of emitting), `archive.rs` (`mod probe`), `sevenz.rs` (`check_password` is `pub(super)`). The logic is in `core/src/archive_rules.rs`, `core/src/archive/probe.rs` and `app/src/archive_rules.rs`. If upstream starts passing a password to RAR, `password_opens` doesn't know it yet: it tries zip and 7z only.
+  - `Cargo.lock`: take upstream's side, then `cargo update -p cfb --precise 0.16.0` (which also puts back `regex` under `arke-core`, for the password rules).
 - Rebase on its own: `git fetch upstream && git rebase upstream/main`. Check the exit code and `git status`, then `git push --force-with-lease origin feat/msg-subject`.
 
 ## Checking a change

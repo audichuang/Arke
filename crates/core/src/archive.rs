@@ -34,6 +34,9 @@ mod split;
 mod system;
 mod zip_parallel;
 mod zstd;
+// Fork: checks a password without extracting, for archive_rules.
+mod probe;
+pub use probe::password_opens;
 
 use split::Source;
 

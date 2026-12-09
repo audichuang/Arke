@@ -109,8 +109,8 @@ impl Workspace {
             || ask.archive.display().to_string(),
             |n| n.to_string_lossy().into_owned(),
         );
-        let wrong = ask.wrong;
-        let dialog = cx.new(|cx| ArchivePasswordDialog::new(name, wrong, window, cx));
+        let (wrong, hit) = (ask.wrong, ask.hit.clone());
+        let dialog = cx.new(|cx| ArchivePasswordDialog::new(name, wrong, hit, window, cx));
         let events = cx.subscribe_in(&dialog, window, Self::on_archive_password);
         self.dialogs.archive_password = Some(ArchivePasswordSlot {
             dialog,
@@ -129,6 +129,10 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if *event == ArchivePasswordEvent::EditRules {
+            crate::archive_rules::edit(Arc::clone(&self.services.shell));
+            return;
+        }
         let Some(slot) = self.dialogs.archive_password.take() else {
             return;
         };
@@ -140,6 +144,8 @@ impl Workspace {
                     v.extract_archive(slot.archive, slot.here, Some(password), cx);
                 });
             }
+            // Handled above: the dialog stays.
+            ArchivePasswordEvent::EditRules => {}
             ArchivePasswordEvent::Closed => {
                 Leaving::start(
                     self,
@@ -169,6 +175,7 @@ impl Workspace {
             archive,
             here: false,
             wrong: false,
+            hit: arke_core::archive_rules::RuleHit::default(),
         };
         self.ask_password(&view, &ask, window, cx);
     }
