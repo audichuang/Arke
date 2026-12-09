@@ -77,6 +77,7 @@ mod sortopts;
 mod status_chip;
 mod status_total;
 mod subject;
+mod subject_filter;
 mod toolbar;
 mod top_bar;
 mod tree;

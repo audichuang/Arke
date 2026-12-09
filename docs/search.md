@@ -16,6 +16,7 @@ also be typed and combined:
 | `file:` / `folder:` | `folder: photos` | Only files or only folders |
 | `folder\name` | `docs\report` | Name inside a folder whose name matches `docs` |
 | `content:` | `content:"due date"` | Text inside files, including PDF and Office documents (this folder and subfolders) |
+| `subject:` | `subject:invoice` | Subject of Outlook `.msg` and `.eml` emails (this folder and subfolders; can't be combined with `content:`) |
 
 With filters but no name (`ext:pdf dm:7d`), results are listed newest first. Date keywords also work
 in the interface language (今天, 本周, 本週…). On the whole computer, what you open often ranks higher;

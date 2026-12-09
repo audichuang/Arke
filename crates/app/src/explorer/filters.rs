@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::content::{ContentMatcher, worth_reading};
+use arke_core::content::ContentMatcher;
 use arke_core::filter::filter_by_query;
 use arke_core::index_query::{
     self as iq, DatePreset, Facet, FacetState, Query, SizePreset, TypeFilter,
@@ -340,7 +340,7 @@ impl Explorer {
     }
 
     pub(crate) fn toggle_contents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let on = !iq::has_content_term(&self.query);
+        let on = !self.contents_on();
         let text = iq::set_content_search(&self.query, on);
         // Empty `content:""`: put the caret between the quotes, ready to type.
         let empty = on && text.ends_with("\"\"");
@@ -361,7 +361,7 @@ impl Explorer {
 
     /// Why Contents can't be used here: whole-PC search only knows names, and on SFTP or
     /// WebDAV reading every file would download it.
-    fn contents_unavailable(&self) -> Option<Cow<'static, str>> {
+    pub(super) fn contents_unavailable(&self) -> Option<Cow<'static, str>> {
         if self.scope() == Scope::Computer {
             Some(t!("filter.contents_unavailable"))
         } else if self.on_remote() {
@@ -507,6 +507,8 @@ impl Explorer {
                     .children(buttons),
             )
             .child(self.contents_row(cursor == Some(PanelItem::Contents), cx))
+            // Fork: `subject:`.
+            .child(self.subjects_row(cursor == Some(PanelItem::Subjects), cx))
             .into_any_element()
     }
 
@@ -704,7 +706,7 @@ impl Explorer {
 
     /// "Search file contents" switch, with what it does or why it can't be used here.
     fn contents_row(&self, at: bool, cx: &mut Context<Self>) -> AnyElement {
-        let on = iq::has_content_term(&self.query);
+        let on = self.contents_on();
         let usable = self.contents_usable();
         let label = t!("filter.contents_tip").into_owned();
         let detail = self
@@ -797,7 +799,7 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) {
         let (Some(matcher), Some(dir)) = (
-            query.content_needle().and_then(ContentMatcher::new),
+            ContentMatcher::for_query(&query),
             self.model.as_ref().map(|m| m.path.clone()),
         ) else {
             return;
@@ -837,7 +839,7 @@ impl Explorer {
             let candidates: Vec<Entry> = filter_by_query(&entries, &query)
                 .unwrap_or_default()
                 .into_iter()
-                .filter(worth_reading)
+                .filter(|entry| matcher.wants(entry))
                 .collect();
             total.store(candidates.len(), Ordering::Relaxed);
             let _ = tx.send(Found::Progress);
@@ -916,7 +918,7 @@ fn read_candidates(
                     if cancel.load(Ordering::Relaxed) {
                         return;
                     }
-                    let hit = matcher.find_in(fs, &dir.join(&*entry.name), cancel);
+                    let hit = matcher.find_in_entry(fs, &dir.join(&*entry.name), entry, cancel);
                     read.fetch_add(1, Ordering::Relaxed);
                     if hit.is_some() {
                         let _ = tx.send(Found::Match(at, entry.clone()));

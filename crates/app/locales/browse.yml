@@ -557,6 +557,28 @@ filter.contents_tip:
   ru: "Поиск по содержимому файлов"
   fr: "Rechercher dans le contenu des fichiers"
   ko: "파일 내용에서 검색"
+filter.subjects_tip:
+  en: Search email subjects
+  zh-TW: 只搜信件主旨
+  zh-CN: 只搜索邮件主题
+  de: In E-Mail-Betreffs suchen
+  es: Buscar en asuntos de correo
+  pt-BR: Pesquisar em assuntos de e-mail
+  ja: メールの件名を検索
+  ru: "Поиск по темам писем"
+  fr: "Rechercher dans les objets des e-mails"
+  ko: "이메일 제목에서 검색"
+filter.subjects_desc:
+  en: "Finds text in the subject of .msg and .eml emails, typed after subject:"
+  zh-TW: "找出 .msg、.eml 信件主旨裡的文字，打在 subject: 後面"
+  zh-CN: "查找 .msg、.eml 邮件主题里的文字，输入在 subject: 后面"
+  de: "Findet Text im Betreff von .msg- und .eml-E-Mails, wenn er nach subject: eingegeben wird"
+  es: "Busca texto en el asunto de correos .msg y .eml, si se escribe después de subject:"
+  pt-BR: "Encontra texto no assunto de e-mails .msg e .eml, digitado após subject:"
+  ja: "subject: の後に入力すると、.msg と .eml メールの件名からテキストを検索します"
+  ru: "Ищет текст в темах писем .msg и .eml; вводится после subject:"
+  fr: "Trouve du texte dans l'objet des e-mails .msg et .eml, saisi après subject:"
+  ko: "subject: 뒤에 입력하면 .msg와 .eml 이메일 제목에서 텍스트를 찾습니다"
 filter.contents_unavailable:
   en: "Not available for This PC: the index only knows names"
   zh-TW: "整台電腦無法使用：索引只有檔名"

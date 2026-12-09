@@ -129,6 +129,7 @@ pub(super) fn panel_name(item: crate::explorer::scope::PanelItem) -> String {
         PanelItem::Filter(facet) => filter_name(facet),
         PanelItem::ClearFilters => t!("filter.clear_all").into_owned(),
         PanelItem::Contents => t!("filter.contents_tip").into_owned(),
+        PanelItem::Subjects => t!("filter.subjects_tip").into_owned(),
         PanelItem::IndexService | PanelItem::IndexRebuild => {
             panic!("the index buttons aren't named here")
         }
