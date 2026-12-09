@@ -749,6 +749,7 @@ impl Explorer {
                 Some(LinkState::Known(target)) => text_w(target, theme::fs_12()),
                 _ => px(0.),
             },
+            Col::Subject => text_w(&self.subject_text(entry), theme::fs_12()),
             Col::Dimensions => text_w(&self.dimensions_text(entry), theme::fs_12()),
             Col::Length => text_w(&self.length_text(entry), theme::fs_12()),
             Col::Bitrate => text_w(&self.bitrate_text(entry), theme::fs_12()),
@@ -842,6 +843,7 @@ impl Explorer {
                     }
                     Col::Attributes => text_cell(col, width, entry.attributes_shown()),
                     Col::LinkTarget => self.link_target_cell(entry, width),
+                    Col::Subject => text_cell(col, width, self.subject_text(entry)),
                     Col::Dimensions => text_cell(col, width, self.dimensions_text(entry)),
                     Col::Length => text_cell(col, width, self.length_text(entry)),
                     Col::Bitrate => text_div(col, width, self.bitrate_text(entry))
