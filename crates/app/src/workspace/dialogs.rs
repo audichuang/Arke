@@ -144,9 +144,13 @@ impl Workspace {
             return;
         }
         let (name, wrong) = wanted.asks();
+        let hit = match &wanted {
+            Wanted::Extract(_, ask) => ask.hit.clone(),
+            Wanted::Answer(_) => arke_core::archive_rules::RuleHit::default(),
+        };
         let extracts = matches!(wanted, Wanted::Extract(..));
         let dialog = cx.new(|cx| {
-            let dialog = ArchivePasswordDialog::new(name, wrong, window, cx);
+            let dialog = ArchivePasswordDialog::new(name, wrong, hit, window, cx);
             if extracts {
                 dialog
             } else {
@@ -186,6 +190,11 @@ impl Workspace {
         let password = match event {
             ArchivePasswordEvent::Submit(password) => Some(password.clone()),
             ArchivePasswordEvent::Closed => None,
+            // The dialog stays while the rules are edited.
+            ArchivePasswordEvent::EditRules => {
+                crate::archive_rules::edit(Arc::clone(&self.services.shell));
+                return;
+            }
         };
         self.end_password(password, window, cx);
     }
@@ -246,6 +255,7 @@ impl Workspace {
             archive,
             here: false,
             wrong: false,
+            hit: arke_core::archive_rules::RuleHit::default(),
         };
         self.ask_password(&view, &ask, window, cx);
     }

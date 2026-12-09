@@ -47,6 +47,9 @@ mod system;
 mod take;
 mod zip_parallel;
 mod zstd;
+// Fork: checks a password without extracting, for archive_rules.
+mod probe;
+pub use probe::password_opens;
 
 pub use contents::{
     ArchiveNode, ArchiveStamp, ArchiveTotals, ArchiveTree, LeftOut, NodeId, TreeOptions, read_tree,

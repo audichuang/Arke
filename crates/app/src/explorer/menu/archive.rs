@@ -16,7 +16,7 @@ use rust_i18n::t;
 
 use crate::explorer::extract_undo::{self, ExtractUndo};
 use crate::explorer::packed::folder_on_disk;
-use crate::explorer::{AppEvent, Explorer, ExplorerEvent, spawn_thread};
+use crate::explorer::{AppEvent, Explorer, spawn_thread};
 use crate::shell::OpProgress;
 
 pub(crate) struct ExtractJob {
@@ -522,13 +522,15 @@ impl Explorer {
         {
             crate::op_center::OpCenter::forget(cx, job.job);
             let wrong = matches!(e, archive::ArchiveError::WrongPassword);
-            cx.emit(ExplorerEvent::ArchivePassword(
+            Self::ask_archive_password(
                 crate::archive_password::PasswordAsk {
                     archive,
                     here,
                     wrong,
+                    hit: arke_core::archive_rules::RuleHit::default(),
                 },
-            ));
+                cx,
+            );
             cx.notify();
             return;
         }
