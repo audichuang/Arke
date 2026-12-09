@@ -1,0 +1,13 @@
+# Fork only: signs this fork's release files the way upstream's `cargo xtask publish` does (same
+# minisign crate, same trusted comment), with the fork's key. Not a workspace member.
+[package]
+name = "fork-sign"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+minisign = "=0.7.9"
+base64 = "0.22"
