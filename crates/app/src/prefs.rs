@@ -77,6 +77,8 @@ pub(crate) enum Col {
     Attributes,
     /// Where a symlink or junction points.
     LinkTarget,
+    /// An Outlook message's subject, read from its `.msg` file in the background.
+    Subject,
     /// A picture's width and height ("4000 × 3000"), read from its header in the background.
     Dimensions,
     /// A video's or audio file's length ("3:07"), read from the file in the background.
@@ -225,6 +227,17 @@ static COLUMNS: [Column; Col::COUNT] = [
         // Its values are read in the background, so there's nothing to sort the listing by yet.
         sort: None,
         switch: switch!(show_link_target, false),
+        reads: None,
+    },
+    Column {
+        col: Col::Subject,
+        key: "subject",
+        text: "col.subject",
+        width: theme::col_subject,
+        at_right: false,
+        // Only the messages on screen are read (`explorer/subject.rs`).
+        sort: None,
+        switch: switch!(show_subject, false),
         reads: None,
     },
     Column {
@@ -1043,6 +1056,7 @@ mod tests {
                 Col::Extension,
                 Col::Attributes,
                 Col::LinkTarget,
+                Col::Subject,
                 Col::Dimensions,
                 Col::Length,
                 Col::Bitrate,

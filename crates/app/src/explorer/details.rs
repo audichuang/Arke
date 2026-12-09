@@ -613,6 +613,7 @@ impl Explorer {
     pub(super) fn cell_text(&self, col: Col, entry: &Entry) -> SharedString {
         match col {
             Col::Extension => shown_extension(entry),
+            Col::Subject => self.subject_text(entry),
             Col::Dimensions => self.dimensions_text(entry),
             Col::Length => self.length_text(entry),
             Col::Bitrate => self.bitrate_text(entry),

@@ -116,6 +116,7 @@ mod status_chip;
 mod status_total;
 mod step;
 pub(crate) use step::{Landing, Lines, Step, bind_steps, on_steps};
+mod subject;
 pub(crate) mod tagging;
 mod toolbar;
 pub(crate) use toolbar::{FlyoutKeys, ToolbarKeys, ToolbarStop};
@@ -691,6 +692,12 @@ pub(crate) enum AppEvent {
         job: u64,
         batch: Vec<photos::Found>,
     },
+    /// Outlook messages' subjects the Subject column's reader found for the folder it was started
+    /// for (`token`, `explorer/subject.rs`).
+    Subjects {
+        token: u64,
+        found: Vec<subject::Found>,
+    },
     /// The sizes, lengths and bitrates the Dimensions, Length and Bitrate columns' reader found
     /// for the folder it was started for (`token`, `explorer/reads.rs`).
     MediaReads {
@@ -1113,6 +1120,8 @@ pub(crate) struct Explorer {
     pub(crate) localized: localized_names::LocalizedNames,
     /// The Details view's divider drag and link targets (`details.rs` keeps them).
     details: details::DetailsView,
+    /// Message subjects of the Subject column (`subject.rs` keeps them).
+    subjects: subject::Subjects,
     /// Sizes, lengths and bitrates of the Dimensions, Length and Bitrate columns and of a sort by
     /// them
     /// (`reads.rs` keeps them).
@@ -1611,6 +1620,7 @@ impl Explorer {
             display: DisplayPrefs::new(&settings.read(cx).settings),
             localized: localized_names::LocalizedNames::default(),
             details: details::DetailsView::new(),
+            subjects: subject::Subjects::default(),
             reads: reads::Reads::default(),
             facts: facts::Facts::default(),
             column_view: columns::ColumnView::new(),

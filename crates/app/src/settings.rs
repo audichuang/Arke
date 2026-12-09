@@ -1372,6 +1372,8 @@ pub(crate) struct Settings {
     pub(crate) show_extension: bool,
     pub(crate) show_attributes: bool,
     pub(crate) show_link_target: bool,
+    /// Subject column (Outlook messages), hidden by default.
+    pub(crate) show_subject: bool,
     pub(crate) show_dimensions: bool,
     pub(crate) show_length: bool,
     pub(crate) show_bitrate: bool,
@@ -1627,6 +1629,7 @@ impl Default for Settings {
             show_extension: Col::Extension.shown_by_default(),
             show_attributes: Col::Attributes.shown_by_default(),
             show_link_target: Col::LinkTarget.shown_by_default(),
+            show_subject: Col::Subject.shown_by_default(),
             show_dimensions: Col::Dimensions.shown_by_default(),
             show_length: Col::Length.shown_by_default(),
             show_bitrate: Col::Bitrate.shown_by_default(),
@@ -3886,6 +3889,7 @@ mod tests {
                 "modified",
                 "name",
                 "size",
+                "subject",
                 "type"
             ]
         );
