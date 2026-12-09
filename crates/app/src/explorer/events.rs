@@ -179,6 +179,7 @@ impl Explorer {
             AppEvent::ShellMenu(event) => self.handle_shell_menu_event(event, cx),
             AppEvent::Tree { node, rel, event } => self.handle_tree_io(node, &rel, event, cx),
             AppEvent::PhotoHeaders { job, batch } => self.photo_headers_arrived(job, batch, cx),
+            AppEvent::Subjects { token, found } => self.subjects_arrived(token, found, cx),
             AppEvent::Dimensions { token, found } => self.dimensions_arrived(token, found, cx),
         }
     }

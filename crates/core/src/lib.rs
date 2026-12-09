@@ -95,6 +95,8 @@ pub(crate) mod alloc_peak {
 pub use arke_formats::{
     design, epub, exif, highlight, markdown, office, photo_header, raw, text, text_lines,
 };
+// Outlook .msg subjects for the Subject column (#495).
+pub use arke_formats::outlook_msg;
 
 pub mod archive;
 pub mod collate;

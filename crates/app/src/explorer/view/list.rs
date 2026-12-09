@@ -193,6 +193,9 @@ impl Explorer {
         let target = self
             .link_target_text(entry)
             .map_or_default(|target| target.to_string());
+        let subject = self
+            .subject_read(entry)
+            .map_or_default(|text| text.to_string());
         let dimensions = self
             .dimensions_read(entry)
             .map_or_default(|text| text.to_string());
@@ -203,6 +206,7 @@ impl Explorer {
                 &size,
                 &modified,
                 &target,
+                &subject,
                 &dimensions,
             ],
         )

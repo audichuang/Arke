@@ -418,6 +418,7 @@ scaled!(col_size, 84.);
 scaled!(col_extension, 72.);
 scaled!(col_attributes, 64.);
 scaled!(col_link_target, 240.);
+scaled!(col_subject, 280.);
 scaled!(col_dimensions, 110.);
 scaled!(col_location, 260.);
 /// One icon size of the grid: cell size, the area a thumbnail fills, and the kind icon drawn when

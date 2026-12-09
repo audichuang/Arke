@@ -715,6 +715,7 @@ pub(crate) struct ColumnWidths {
     pub(crate) extension: Option<u16>,
     pub(crate) attributes: Option<u16>,
     pub(crate) link_target: Option<u16>,
+    pub(crate) subject: Option<u16>,
     pub(crate) dimensions: Option<u16>,
     pub(crate) location: Option<u16>,
     /// Keys this version doesn't know, such as a later version's: kept and written back as they
@@ -735,6 +736,7 @@ impl ColumnWidths {
             Col::Extension => self.extension,
             Col::Attributes => self.attributes,
             Col::LinkTarget => self.link_target,
+            Col::Subject => self.subject,
             Col::Dimensions => self.dimensions,
             Col::Location => self.location,
         }
@@ -751,6 +753,7 @@ impl ColumnWidths {
             Col::Extension => &mut self.extension,
             Col::Attributes => &mut self.attributes,
             Col::LinkTarget => &mut self.link_target,
+            Col::Subject => &mut self.subject,
             Col::Dimensions => &mut self.dimensions,
             Col::Location => &mut self.location,
         };
@@ -1132,6 +1135,8 @@ pub(crate) struct Settings {
     pub(crate) show_extension: bool,
     pub(crate) show_attributes: bool,
     pub(crate) show_link_target: bool,
+    /// Subject column (Outlook messages), hidden by default.
+    pub(crate) show_subject: bool,
     pub(crate) show_dimensions: bool,
     /// Details columns after Name, left to right, as dragged in the header (`prefs::Col` keys).
     /// Unknown keys are ignored and missing columns keep their default place, so files from
@@ -1345,6 +1350,7 @@ impl Default for Settings {
             show_extension: false,
             show_attributes: false,
             show_link_target: false,
+            show_subject: false,
             show_dimensions: false,
             column_order: Vec::new(),
             decimal_sizes: false,
@@ -3625,6 +3631,7 @@ mod tests {
                 "modified",
                 "name",
                 "size",
+                "subject",
                 "type"
             ]
         );
