@@ -92,7 +92,7 @@ impl Explorer {
 }
 
 /// Opens the rules file with the app Windows has for text files, writing the example first when
-/// there is none.
+/// there is none. Called from the password dialog and from Settings › File operations.
 pub(crate) fn edit(shell: Arc<dyn Shell>) {
     let Some(path) = rules_file() else {
         return;
