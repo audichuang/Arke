@@ -42,6 +42,7 @@ use crate::theme;
 
 mod about;
 mod appearance;
+mod archive_passwords;
 mod arrangement;
 mod backup;
 mod context_menu;

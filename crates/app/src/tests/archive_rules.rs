@@ -160,3 +160,32 @@ fn password_rules_writes_the_example_once(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(std::fs::read_to_string(rules.path()).unwrap(), "# mine\n");
 }
+
+/// Settings › File operations opens the same rules, so they can be written before a protected
+/// archive turns up: the example is written and the file opened.
+#[gpui::test]
+fn settings_opens_the_rules(cx: &mut TestAppContext) {
+    let rules = Rules::new(None);
+    let fs = FakeFs::new();
+    fs.insert_dir(r"C:\o", vec![file("a.txt", 1)]);
+    let shell = Arc::new(FakeShell::default());
+    let (_ws, cx) = setup_workspace_with(cx, fs, Arc::clone(&shell), r"C:\o");
+    cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(900.)));
+    cx.dispatch_action(crate::workspace::OpenSettings);
+    cx.run_until_parked();
+    settings_category(cx, &t!("settings.page_file_ops"));
+    cx.run_until_parked();
+    let button = cx
+        .debug_bounds("settings-archive-rules")
+        .expect("the rules card is drawn");
+    cx.simulate_click(button.center(), gpui::Modifiers::none());
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while shell.opened.lock().is_empty() {
+        assert!(Instant::now() < deadline, "the rules file is opened");
+        cx.run_until_parked();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(*shell.opened.lock(), [rules.path()]);
+    let example = std::fs::read_to_string(rules.path()).unwrap();
+    assert!(example.contains("[公文編號]"), "{example}");
+}
