@@ -17,8 +17,8 @@ use gpui::{AnyElement, Context, div, prelude::*};
 
 use super::rows::{self, group_with, needs};
 use super::{
-    Page, SettingsPanel, about, appearance, arrangement, context_menu, files, general,
-    own_commands, reset, search, search_page, shortcuts, sorting, startup, tabs_sidebar,
+    Page, SettingsPanel, about, appearance, archive_passwords, arrangement, context_menu, files,
+    general, own_commands, reset, search, search_page, shortcuts, sorting, startup, tabs_sidebar,
 };
 use crate::assets::Icon;
 use crate::settings::{HomePart, Language, NewTabAction, Settings, StartLocation};
@@ -135,6 +135,7 @@ pub(super) enum GroupId {
     Sidebar,
     Copy,
     Delete,
+    Archives,
     SearchTop,
     Index,
     Scope,
@@ -278,6 +279,11 @@ pub(super) static GROUPS: &[GroupDef] = &[
         GroupId::Delete,
         PageId::FileOps,
         Some("settings.group_delete"),
+    ),
+    GroupDef::boxed(
+        GroupId::Archives,
+        PageId::FileOps,
+        Some("archive_rules.settings_group"),
     ),
     GroupDef::boxed(GroupId::SearchTop, PageId::Search, None),
     GroupDef::boxed(
@@ -1347,6 +1353,13 @@ pub(super) static ROWS: &[Row] = &[
     )
     .words(&["rename"])
     .holds(on_off!(warn_extension_change)),
+    Row::new(
+        (P::FileOps, G::Archives, 10),
+        "archive-password-rules",
+        "archive_rules.settings_title",
+        archive_passwords::password_rules,
+    )
+    .words(&["password", "zip", "7z", "extract", "regex"]),
     // Search.
     Row::new(
         (P::Search, G::SearchTop, 10),

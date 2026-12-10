@@ -1,5 +1,6 @@
 _version: 2
-# UI text: archive password rules (fork), shown in the archive password dialog.
+# UI text: archive password rules (fork), shown in the archive password dialog and in
+# Settings › File operations.
 archive_rules.found:
   en: "The rule “%{rule}” found this password, and it opens the archive."
   zh-TW: 依規則「%{rule}」找到這個密碼，已確認打得開。
@@ -44,3 +45,47 @@ archive_rules.edit:
   ru: "Правила паролей…"
   fr: "Règles de mot de passe…"
   ko: "암호 규칙…"
+archive_rules.settings_group:
+  en: "Archives"
+  zh-TW: 壓縮檔
+  zh-CN: 压缩文件
+  de: "Archive"
+  es: "Archivos comprimidos"
+  pt-BR: "Arquivos compactados"
+  ja: 圧縮ファイル
+  ru: "Архивы"
+  fr: "Archives"
+  ko: "압축 파일"
+archive_rules.settings_title:
+  en: "Archive password rules"
+  zh-TW: 壓縮檔密碼規則
+  zh-CN: 压缩文件密码规则
+  de: "Kennwortregeln für Archive"
+  es: "Reglas de contraseña de archivos comprimidos"
+  pt-BR: "Regras de senha de arquivos compactados"
+  ja: 圧縮ファイルのパスワード ルール
+  ru: "Правила паролей для архивов"
+  fr: "Règles de mot de passe des archives"
+  ko: "압축 파일 암호 규칙"
+archive_rules.settings_desc:
+  en: "When a zip or 7z asks for a password, passwords worked out from its file name are tried first."
+  zh-TW: 解壓縮有密碼的 zip 或 7z 時，先試依檔名算出的密碼。
+  zh-CN: 解压有密码的 zip 或 7z 时，先尝试按文件名算出的密码。
+  de: "Fragt ein ZIP- oder 7z-Archiv nach einem Kennwort, werden zuerst aus dem Dateinamen abgeleitete Kennwörter versucht."
+  es: "Cuando un zip o 7z pide contraseña, se prueban primero las que se deducen de su nombre."
+  pt-BR: "Quando um zip ou 7z pede senha, as senhas deduzidas do nome do arquivo são testadas primeiro."
+  ja: パスワード付きの zip や 7z を展開するとき、ファイル名から求めたパスワードを先に試します。
+  ru: "Когда zip или 7z просит пароль, сначала пробуются пароли, выведенные из имени файла."
+  fr: "Quand un zip ou un 7z demande un mot de passe, ceux déduits de son nom sont essayés d’abord."
+  ko: "암호가 걸린 zip 또는 7z를 풀 때 파일 이름에서 만든 암호를 먼저 시도합니다."
+archive_rules.settings_edit:
+  en: "Edit rules…"
+  zh-TW: 編輯規則…
+  zh-CN: 编辑规则…
+  de: "Regeln bearbeiten…"
+  es: "Editar reglas…"
+  pt-BR: "Editar regras…"
+  ja: ルールを編集…
+  ru: "Изменить правила…"
+  fr: "Modifier les règles…"
+  ko: "규칙 편집…"
