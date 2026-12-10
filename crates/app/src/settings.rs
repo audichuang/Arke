@@ -1255,6 +1255,9 @@ pub(crate) struct Settings {
     pub(crate) show_link_target: bool,
     /// Subject column (Outlook messages), hidden by default.
     pub(crate) show_subject: bool,
+    /// Opening an archive in the list extracts it, as "Extract to <name>" does, instead of
+    /// handing it to the app Windows has for it (fork; `archive_rules.rs`).
+    pub(crate) extract_on_open: bool,
     pub(crate) show_dimensions: bool,
     pub(crate) show_length: bool,
     /// Details columns after Name, left to right, as dragged in the header (`prefs::Col` keys).
@@ -1491,6 +1494,7 @@ impl Default for Settings {
             show_attributes: false,
             show_link_target: false,
             show_subject: false,
+            extract_on_open: false,
             show_dimensions: false,
             show_length: false,
             column_order: Vec::new(),
