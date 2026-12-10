@@ -153,7 +153,7 @@ pub(crate) struct RulesNote {
 
 impl RulesNote {
     /// Its line (what the rules found, that none opened the archive, or that the file was
-    /// opened) and the button to edit the rules.
+    /// opened) and, under it, the button to edit the rules.
     pub(crate) fn render(
         &self,
         on_edit: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -166,22 +166,22 @@ impl RulesNote {
             (None, 0) => None,
             (None, tried) => Some(t!("archive_rules.none_opened", count = tried).into_owned()),
         };
-        let note = div().flex_1().text_color(theme::text_muted());
-        let note = match line {
-            // Read out as it appears, like the dialog's other lines about the password.
-            Some(line) => note
+        // Read out as it appears, like the dialog's other lines about the password. On a line of
+        // its own above the button: a long rule name wraps instead of pushing the button aside.
+        let note = line.map(|line| {
+            div()
                 .id("archive-rules-note")
+                .w_full()
+                .text_color(theme::text_muted())
                 .a11y_live(gpui::Role::Status, line.clone())
                 .child(line)
-                .into_any_element(),
-            None => note.into_any_element(),
-        };
+        });
         div()
             .flex()
-            .items_center()
-            .justify_between()
-            .gap(theme::s_8())
-            .child(note)
+            .flex_col()
+            .items_start()
+            .gap(theme::s_4())
+            .children(note)
             .child(
                 Button::new(
                     "archive-password-rules",
