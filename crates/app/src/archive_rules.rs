@@ -63,6 +63,24 @@ fn look_up(archive: &Path, kind: ArchiveKind) -> RuleHit {
 }
 
 impl Explorer {
+    /// Whether opening `path` (a double click, Enter) extracts it instead of handing it to
+    /// Windows: the setting is on, Arke can extract it, and it is in the folder shown (extracting
+    /// puts the new folder there, so a search hit from elsewhere opens as before).
+    pub(crate) fn extracts_on_open(&self, path: &Path, cx: &mut App) -> bool {
+        crate::settings::SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .extract_on_open
+            && !self.search.mode
+            && path
+                .file_name()
+                .is_some_and(|n| archive_kind(&n.to_string_lossy()).is_some())
+            && self
+                .model
+                .as_ref()
+                .is_some_and(|m| path.parent() == Some(m.path.as_path()))
+    }
+
     /// Asks for an archive's password: on a first ask of a zip or 7z, after the rules have had
     /// their try (in the background), with what they found.
     pub(crate) fn ask_archive_password(ask: PasswordAsk, cx: &mut Context<Self>) {
