@@ -189,3 +189,51 @@ fn settings_opens_the_rules(cx: &mut TestAppContext) {
     let example = std::fs::read_to_string(rules.path()).unwrap();
     assert!(example.contains("[公文編號]"), "{example}");
 }
+
+/// With "Extract archives when opened" on, a double click on a zip extracts it, rules and all,
+/// instead of handing it to the app Windows has for it.
+#[gpui::test]
+fn a_double_click_extracts_when_set(cx: &mut TestAppContext) {
+    let _rules = Rules::new(Some(
+        "[from name]\nmatch = ^rule-(\\w+)\\.zip$\npassword = ${1}\n",
+    ));
+    let (sandbox, _guard) = sandbox();
+    let (ws, view, cx) = open(cx, &sandbox);
+    cx.update(|_, cx| {
+        crate::settings::SettingsStore::global(cx)
+            .update(cx, |s, cx| s.update(|st| st.extract_on_open = true, cx));
+    });
+    cx.run_until_parked();
+
+    let (bounds, row) = view.update(cx, |v, _| (v.list_bounds_for_test(), v.row_height()));
+    let at = gpui::point(bounds.left() + gpui::px(60.), bounds.top() + row * 0.5);
+    for click_count in [1, 2] {
+        cx.simulate_event(gpui::MouseDownEvent {
+            button: gpui::MouseButton::Left,
+            position: at,
+            modifiers: gpui::Modifiers::none(),
+            click_count,
+            first_mouse: false,
+        });
+        cx.simulate_event(gpui::MouseUpEvent {
+            button: gpui::MouseButton::Left,
+            position: at,
+            modifiers: gpui::Modifiers::none(),
+            click_count,
+        });
+        cx.run_until_parked();
+    }
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while dialog(&ws, cx).is_none() {
+        assert!(Instant::now() < deadline, "the password dialog opens");
+        cx.run_until_parked();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let found = t!("archive_rules.found", rule = "from name").into_owned();
+    assert!(Screen::read(cx).find(&found).is_some(), "the rule found it");
+    cx.simulate_keystrokes("enter");
+    wait_until(cx, &view, "extracted", |v| {
+        v.archives.jobs.is_empty() && v.selection.contains("rule-secret")
+    });
+    assert!(sandbox.join("rule-secret").join("a.txt").exists());
+}
