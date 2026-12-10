@@ -684,6 +684,8 @@ impl Explorer {
         }
         if is_dir {
             self.navigate(path, NavKind::New, cx);
+        } else if self.extracts_on_open(&path, cx) {
+            self.extract_archive(path, false, None, cx);
         } else {
             self.open_file(path, cx);
         }

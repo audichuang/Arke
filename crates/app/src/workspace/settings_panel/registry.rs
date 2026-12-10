@@ -1080,6 +1080,14 @@ pub(super) static ROWS: &[Row] = &[
         archive_passwords::password_rules,
     )
     .words(&["password", "zip", "7z", "extract", "regex"]),
+    Row::new(
+        (P::FileOps, G::Archives, 20),
+        "extract-on-open",
+        "archive_rules.extract_on_open",
+        archive_passwords::extract_on_open,
+    )
+    .words(&["double click", "zip", "7z", "7-zip", "extract"])
+    .holds(on_off!(extract_on_open)),
     // Search.
     Row::new(
         (P::Search, G::SearchTop, 10),

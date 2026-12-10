@@ -89,3 +89,25 @@ archive_rules.settings_edit:
   ru: "Изменить правила…"
   fr: "Modifier les règles…"
   ko: "규칙 편집…"
+archive_rules.extract_on_open:
+  en: "Extract archives when opened"
+  zh-TW: 雙擊壓縮檔時直接解壓縮
+  zh-CN: 双击压缩文件时直接解压
+  de: "Archive beim Öffnen extrahieren"
+  es: "Extraer los archivos comprimidos al abrirlos"
+  pt-BR: "Extrair arquivos compactados ao abrir"
+  ja: 圧縮ファイルを開くときに展開する
+  ru: "Извлекать архивы при открытии"
+  fr: "Extraire les archives à l’ouverture"
+  ko: "압축 파일을 열면 바로 압축 풀기"
+archive_rules.extract_on_open_desc:
+  en: "A double click extracts into a folder next to it, trying your password rules, instead of opening it in another app."
+  zh-TW: 雙擊時在旁邊解成同名資料夾，並套用密碼規則，不交給其他程式開啟。
+  zh-CN: 双击时在旁边解压成同名文件夹，并应用密码规则，不交给其他程序打开。
+  de: "Ein Doppelklick extrahiert in einen Ordner daneben und versucht Ihre Kennwortregeln, statt es in einer anderen App zu öffnen."
+  es: "Un doble clic lo extrae en una carpeta a su lado, probando tus reglas de contraseña, en vez de abrirlo en otra aplicación."
+  pt-BR: "Um clique duplo extrai para uma pasta ao lado, testando suas regras de senha, em vez de abrir em outro app."
+  ja: ダブルクリックすると、ほかのアプリで開かずに隣のフォルダーへ展開し、パスワードのルールを試します。
+  ru: "Двойной щелчок извлекает в папку рядом, пробуя ваши правила паролей, а не открывает в другом приложении."
+  fr: "Un double-clic l’extrait dans un dossier à côté, en essayant vos règles de mot de passe, au lieu de l’ouvrir dans une autre application."
+  ko: "두 번 클릭하면 다른 앱으로 열지 않고 옆 폴더에 압축을 풀며 암호 규칙을 시도합니다."
