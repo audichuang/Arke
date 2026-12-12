@@ -36,7 +36,7 @@ thread_local! {
 
 /// Links are stored as small files holding the target; extracting them as files would be wrong
 /// and as links unsafe, so they are skipped like zip and tar links.
-const fn is_link(entry: &ArchiveEntry) -> bool {
+pub(super) const fn is_link(entry: &ArchiveEntry) -> bool {
     if !entry.has_windows_attributes {
         return false;
     }
@@ -47,7 +47,11 @@ const fn is_link(entry: &ArchiveEntry) -> bool {
 
 /// Maps a sevenz-rust2 error; `corrupt` picks the fallback for errors after the header was read.
 /// `password`: one was given, so a bad-password guess is a wrong password, not a missing one.
-fn map_error(source: sevenz_rust2::Error, corrupt: bool, password: bool) -> ArchiveError {
+pub(super) fn map_error(
+    source: sevenz_rust2::Error,
+    corrupt: bool,
+    password: bool,
+) -> ArchiveError {
     use sevenz_rust2::Error as E;
     match source {
         E::MaybeBadPassword(_) if password => ArchiveError::WrongPassword,

@@ -2509,6 +2509,11 @@ fn test_hooks(source: &str) -> Vec<(usize, String)> {
 /// the disk: it can be in an archive.
 const ASKS_FOR_A_SERVER: &[(&str, usize, &str)] = &[
     (
+        "app/archive_viewer.rs",
+        1,
+        "fork: the viewer reads archives on this computer; a server's goes to its app as before",
+    ),
+    (
         "app/assets.rs",
         2,
         "the icon of a network place says what its server speaks, and a mapped drive has one of \
@@ -2529,6 +2534,12 @@ const ASKS_FOR_A_SERVER: &[(&str, usize, &str)] = &[
         "app/explorer/ops.rs",
         1,
         "servers send no change notices; the folder an archive file is in does",
+    ),
+    (
+        "app/explorer/subject.rs",
+        1,
+        "fork: a server's messages would each be downloaded for a subject; shares and the disk are \
+         read",
     ),
     (
         "app/media.rs",
