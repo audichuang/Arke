@@ -545,6 +545,12 @@ fn an_archive_opens_as_its_type_does(cx: &mut TestAppContext) {
     let world = World::new();
     world.shell.folder_types.lock().push("zip");
     let (_ws, view, cx) = world.window(cx, r"C:\t");
+    // Fork: the archive viewer takes a zip or 7z first unless set to hand it on (`archive_open`).
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(|s| s.archive_open = crate::archive_viewer::ArchiveOpen::Windows, cx);
+        });
+    });
     let opened = || world.shell.opened.lock().clone();
 
     click_drawn(cx, "name:pack.zip");

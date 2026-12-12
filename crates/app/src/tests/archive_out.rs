@@ -334,6 +334,12 @@ fn an_archive_in_an_archive_opens_as_a_folder(cx: &mut TestAppContext) {
     let inner = root.enter().unwrap().to_path();
 
     let (_ws, view, cx) = world.window(cx, &world.root("box.zip"));
+    // Fork: the archive viewer takes a zip or 7z first unless set to hand it on (`archive_open`).
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(|s| s.archive_open = crate::archive_viewer::ArchiveOpen::Windows, cx);
+        });
+    });
     click_drawn(cx, "name:inner.zip");
     cx.simulate_keystrokes("enter");
     wait_until(cx, &view, "into it", loaded(&text(&inner)));

@@ -12,6 +12,11 @@ archive_rules.found:
   ru: "Правило «%{rule}» нашло этот пароль, и он открывает архив."
   fr: "La règle « %{rule} » a trouvé ce mot de passe, qui ouvre l’archive."
   ko: "규칙 “%{rule}”(으)로 이 암호를 찾았고, 열리는 것을 확인했습니다."
+  th: "กฎ “%{rule}” พบรหัสผ่านนี้ และเปิดไฟล์บีบอัดได้"
+  vi: "Quy tắc “%{rule}” đã tìm thấy mật khẩu này và nó mở được tệp nén."
+  it: "La regola “%{rule}” ha trovato questa password, che apre l’archivio."
+  pl: "Reguła „%{rule}” znalazła to hasło i otwiera ono archiwum."
+  uk: "Правило «%{rule}» знайшло цей пароль, і він відкриває архів."
 archive_rules.none_opened:
   en: "None of the %{count} passwords from your rules opens it."
   zh-TW: 依規則算出的 %{count} 個密碼都打不開。
@@ -23,6 +28,11 @@ archive_rules.none_opened:
   ru: "Ни один из паролей по вашим правилам (%{count}) не подошел."
   fr: "Aucun des %{count} mots de passe de vos règles ne l’ouvre."
   ko: "규칙으로 만든 암호 %{count}개로는 열리지 않습니다."
+  th: "ไม่มีรหัสผ่านใดใน %{count} รายการจากกฎของคุณที่เปิดได้"
+  vi: "Không mật khẩu nào trong %{count} mật khẩu từ quy tắc của bạn mở được tệp."
+  it: "Nessuna delle %{count} password delle tue regole lo apre."
+  pl: "Żadne z %{count} haseł z Twoich reguł go nie otwiera."
+  uk: "Жоден із %{count} паролів за вашими правилами його не відкриває."
 archive_rules.opened:
   en: "Opened in your text editor. Save, then extract again to use the rules."
   zh-TW: 已用文字編輯器開啟。存檔後重新解壓縮，就會套用規則。
@@ -34,6 +44,11 @@ archive_rules.opened:
   ru: "Открыто в текстовом редакторе. Сохраните и извлеките снова, чтобы применить правила."
   fr: "Ouvert dans votre éditeur de texte. Enregistrez, puis extrayez à nouveau pour appliquer les règles."
   ko: "텍스트 편집기에서 열었습니다. 저장한 뒤 다시 압축을 풀면 규칙이 적용됩니다."
+  th: "เปิดในโปรแกรมแก้ไขข้อความแล้ว บันทึก แล้วแตกไฟล์อีกครั้งเพื่อใช้กฎ"
+  vi: "Đã mở trong trình soạn thảo văn bản. Lưu lại, rồi giải nén lần nữa để dùng quy tắc."
+  it: "Aperto nell’editor di testo. Salva, poi estrai di nuovo per usare le regole."
+  pl: "Otwarto w edytorze tekstu. Zapisz, a potem wypakuj ponownie, aby użyć reguł."
+  uk: "Відкрито в текстовому редакторі. Збережіть і видобудьте знову, щоб застосувати правила."
 archive_rules.edit:
   en: "Password rules…"
   zh-TW: 密碼規則…
@@ -45,6 +60,11 @@ archive_rules.edit:
   ru: "Правила паролей…"
   fr: "Règles de mot de passe…"
   ko: "암호 규칙…"
+  th: "กฎรหัสผ่าน…"
+  vi: "Quy tắc mật khẩu…"
+  it: "Regole delle password…"
+  pl: "Reguły haseł…"
+  uk: "Правила паролів…"
 archive_rules.settings_group:
   en: "Archives"
   zh-TW: 壓縮檔
@@ -56,6 +76,11 @@ archive_rules.settings_group:
   ru: "Архивы"
   fr: "Archives"
   ko: "압축 파일"
+  th: "ไฟล์บีบอัด"
+  vi: "Tệp nén"
+  it: "Archivi"
+  pl: "Archiwa"
+  uk: "Архіви"
 archive_rules.settings_title:
   en: "Archive password rules"
   zh-TW: 壓縮檔密碼規則
@@ -67,6 +92,11 @@ archive_rules.settings_title:
   ru: "Правила паролей для архивов"
   fr: "Règles de mot de passe des archives"
   ko: "압축 파일 암호 규칙"
+  th: "กฎรหัสผ่านไฟล์บีบอัด"
+  vi: "Quy tắc mật khẩu tệp nén"
+  it: "Regole delle password degli archivi"
+  pl: "Reguły haseł archiwów"
+  uk: "Правила паролів для архівів"
 archive_rules.settings_desc:
   en: "When a zip or 7z asks for a password, passwords worked out from its file name are tried first."
   zh-TW: 解壓縮有密碼的 zip 或 7z 時，先試依檔名算出的密碼。
@@ -78,6 +108,11 @@ archive_rules.settings_desc:
   ru: "Когда zip или 7z просит пароль, сначала пробуются пароли, выведенные из имени файла."
   fr: "Quand un zip ou un 7z demande un mot de passe, ceux déduits de son nom sont essayés d’abord."
   ko: "암호가 걸린 zip 또는 7z를 풀 때 파일 이름에서 만든 암호를 먼저 시도합니다."
+  th: "เมื่อ zip หรือ 7z ขอรหัสผ่าน จะลองรหัสผ่านที่คิดจากชื่อไฟล์ก่อน"
+  vi: "Khi một tệp zip hoặc 7z hỏi mật khẩu, các mật khẩu suy ra từ tên tệp sẽ được thử trước."
+  it: "Quando uno zip o un 7z chiede una password, si provano prima quelle ricavate dal nome del file."
+  pl: "Gdy zip lub 7z prosi o hasło, najpierw są próbowane hasła wywiedzione z nazwy pliku."
+  uk: "Коли zip або 7z просить пароль, спершу пробуються паролі, виведені з назви файлу."
 archive_rules.settings_edit:
   en: "Edit rules…"
   zh-TW: 編輯規則…
@@ -89,25 +124,8 @@ archive_rules.settings_edit:
   ru: "Изменить правила…"
   fr: "Modifier les règles…"
   ko: "규칙 편집…"
-archive_rules.extract_on_open:
-  en: "Extract archives when opened"
-  zh-TW: 雙擊壓縮檔時直接解壓縮
-  zh-CN: 双击压缩文件时直接解压
-  de: "Archive beim Öffnen extrahieren"
-  es: "Extraer los archivos comprimidos al abrirlos"
-  pt-BR: "Extrair arquivos compactados ao abrir"
-  ja: 圧縮ファイルを開くときに展開する
-  ru: "Извлекать архивы при открытии"
-  fr: "Extraire les archives à l’ouverture"
-  ko: "압축 파일을 열면 바로 압축 풀기"
-archive_rules.extract_on_open_desc:
-  en: "A double click extracts into a folder next to it, trying your password rules, instead of opening it in another app."
-  zh-TW: 雙擊時在旁邊解成同名資料夾，並套用密碼規則，不交給其他程式開啟。
-  zh-CN: 双击时在旁边解压成同名文件夹，并应用密码规则，不交给其他程序打开。
-  de: "Ein Doppelklick extrahiert in einen Ordner daneben und versucht Ihre Kennwortregeln, statt es in einer anderen App zu öffnen."
-  es: "Un doble clic lo extrae en una carpeta a su lado, probando tus reglas de contraseña, en vez de abrirlo en otra aplicación."
-  pt-BR: "Um clique duplo extrai para uma pasta ao lado, testando suas regras de senha, em vez de abrir em outro app."
-  ja: ダブルクリックすると、ほかのアプリで開かずに隣のフォルダーへ展開し、パスワードのルールを試します。
-  ru: "Двойной щелчок извлекает в папку рядом, пробуя ваши правила паролей, а не открывает в другом приложении."
-  fr: "Un double-clic l’extrait dans un dossier à côté, en essayant vos règles de mot de passe, au lieu de l’ouvrir dans une autre application."
-  ko: "두 번 클릭하면 다른 앱으로 열지 않고 옆 폴더에 압축을 풀며 암호 규칙을 시도합니다."
+  th: "แก้ไขกฎ…"
+  vi: "Sửa quy tắc…"
+  it: "Modifica regole…"
+  pl: "Edytuj reguły…"
+  uk: "Змінити правила…"
