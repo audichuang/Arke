@@ -1079,9 +1079,10 @@ pub(crate) struct Settings {
     pub(crate) show_link_target: bool,
     /// Subject column (Outlook messages), hidden by default.
     pub(crate) show_subject: bool,
-    /// Opening an archive in the list extracts it, as "Extract to <name>" does, instead of
-    /// handing it to the app Windows has for it (fork; `archive_rules.rs`).
-    pub(crate) extract_on_open: bool,
+    /// What opening a zip or 7z in the list does: browse it in Arke's viewer, extract it, or hand
+    /// it to the app Windows has for it (fork; `archive_viewer.rs`). Replaces 0.12.3-fork.1's
+    /// `extract_on_open`, which is no longer read.
+    pub(crate) archive_open: crate::archive_viewer::ArchiveOpen,
     pub(crate) show_dimensions: bool,
     /// Details columns after Name, left to right, as dragged in the header (`prefs::Col` keys).
     /// Unknown keys are ignored and missing columns keep their default place, so files from
@@ -1295,7 +1296,7 @@ impl Default for Settings {
             show_attributes: false,
             show_link_target: false,
             show_subject: false,
-            extract_on_open: false,
+            archive_open: crate::archive_viewer::ArchiveOpen::default(),
             show_dimensions: false,
             column_order: Vec::new(),
             decimal_sizes: false,

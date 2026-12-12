@@ -32,6 +32,7 @@ mod a11y_tree;
 mod archive_password;
 // Fork: archive password rules.
 mod archive_rules;
+mod archive_viewer;
 mod arrange;
 mod blank_disc;
 mod check_over_thumbnail;

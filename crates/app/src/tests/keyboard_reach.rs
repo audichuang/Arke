@@ -656,6 +656,10 @@ const NOT_SURFACES: &[(&str, &str)] = &[
         "dialog-role:properties/view.rs",
         "the Properties window, a window of its own:          properties_window::a_screen_reader_is_in_the_properties_from_the_start",
     ),
+    (
+        "dialog-role:archive_viewer/view.rs",
+        "the archive viewer (fork), a window of its own:      archive_viewer::a_screen_reader_is_in_the_viewer_from_the_start",
+    ),
 ];
 
 fn surface(name: &str) -> &'static Surface {

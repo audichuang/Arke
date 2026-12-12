@@ -1,5 +1,5 @@
 //! Settings › File operations › Archives (fork): opens the archive password rules
-//! (`crate::archive_rules`), and whether opening an archive extracts it. The password dialog has
+//! (`crate::archive_rules`), and what opening a zip or 7z does (`crate::archive_viewer`). The password dialog has
 //! the same rules button, but it only shows once a protected archive turns up; this one lets rules
 //! be written before that.
 
@@ -9,8 +9,9 @@ use std::sync::Arc;
 use gpui::{AnyElement, Context};
 use rust_i18n::t;
 
-use super::rows::{card, switch, text_button};
+use super::rows::{card, choice, text_button};
 use super::{Page, SettingsPanel};
+use crate::archive_viewer::ArchiveOpen;
 use crate::assets::Icon;
 
 pub(super) fn password_rules(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
@@ -27,17 +28,27 @@ pub(super) fn password_rules(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> An
     )
 }
 
-/// A double click (or Enter) on an archive extracts it, so its password rules are tried, instead
-/// of opening it with the app Windows has for it (often 7-Zip, which knows nothing of the rules).
-pub(super) fn extract_on_open(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+pub(super) fn archive_open_options() -> [(ArchiveOpen, Cow<'static, str>); 3] {
+    [
+        (ArchiveOpen::Browse, t!("archive_viewer.setting_browse")),
+        (ArchiveOpen::Extract, t!("archive_viewer.setting_extract")),
+        (ArchiveOpen::Windows, t!("archive_viewer.setting_windows")),
+    ]
+}
+
+/// The other choices exist because the app Windows has for an archive (often 7-Zip) knows nothing
+/// of the password rules, and some people want the files out at once.
+pub(super) fn archive_open(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Zip,
-        t!("archive_rules.extract_on_open"),
-        Some(Cow::Owned(
-            t!("archive_rules.extract_on_open_desc").into_owned(),
-        )),
-        switch("settings-extract-on-open", p.s.extract_on_open, |st| {
-            st.extract_on_open = !st.extract_on_open;
-        }),
+        t!("archive_viewer.setting"),
+        Some(Cow::Owned(t!("archive_viewer.setting_desc").into_owned())),
+        choice(
+            "settings-archive-open",
+            &archive_open_options(),
+            p.s.archive_open,
+            |st, v| st.archive_open = v,
+            p.ui,
+        ),
     )
 }
