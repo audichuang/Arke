@@ -112,7 +112,7 @@ settings! {
         status_chip group_rows group_folders_own details_tree full_dates show_modified show_created column_widths
         preview_width preview_split preview_info_hidden look_width look_height video_volume
         video_muted column_view_widths
-        show_type show_size show_extension show_attributes show_link_target show_subject extract_on_open show_dimensions
+        show_type show_size show_extension show_attributes show_link_target show_subject show_dimensions
         show_length column_order decimal_sizes kb_sizes tray_icon menu_hidden menu_order menu_layout
         menu_pinned menu_pin_owners
         menu_pin_types menu_pin_seen pin_hint_seen expand_more_options more_options_rows mft_list
@@ -123,7 +123,7 @@ settings! {
     lenient:
         tab_layout tab_strip_place new_tab last_tab density search_default theme dark_shade accent
         tint material copy_path_style start_location sort_by folders default_view nav_scope
-        language drag_default update_channel_choice group_by;
+        language drag_default update_channel_choice group_by archive_open;
     sections:
         collapsed_sections hidden_sections;
     keys:

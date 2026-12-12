@@ -284,6 +284,8 @@ pub(crate) fn bind_keys(cx: &mut App) {
     view::toasts::bind_keys(cx);
     view::list::bind_failed_keys(cx);
     crate::properties::bind_keys(cx);
+    // Fork: the archive viewer's keys, and the scratch folders an earlier Arke left.
+    crate::archive_viewer::init(cx);
     let list = Some("FileList");
     let root = Some("Explorer");
     let filter = Some("FilterBar");

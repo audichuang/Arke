@@ -666,6 +666,10 @@ const NOT_SURFACES: &[(&str, &str)] = &[
         "the column view's folders above the current one: the pointer and screen readers go to \
          them, and Left goes up into each, where it is the current list",
     ),
+    (
+        "dialog-role:archive_viewer/view.rs",
+        "the archive viewer (fork), a window of its own:      archive_viewer::a_screen_reader_is_in_the_viewer_from_the_start",
+    ),
 ];
 
 fn surface(name: &str) -> &'static Surface {
