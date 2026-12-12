@@ -55,6 +55,8 @@ mod zstd;
 // Fork: checks a password without extracting, for archive_rules.
 mod probe;
 pub use probe::password_opens;
+// Fork: browsing a zip or 7z and opening one file of it, for the archive viewer.
+pub mod browse;
 
 pub use contents::{
     ArchiveNode, ArchiveStamp, ArchiveTotals, ArchiveTree, LeftOut, NodeId, TreeOptions, read_tree,
