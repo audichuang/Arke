@@ -344,6 +344,8 @@ pub(crate) fn bind_keys(cx: &mut App) {
     view::list::bind_failed_keys(cx);
     crate::properties::bind_keys(cx);
     bind_steps("FileList", cx);
+    // Fork: the archive viewer's keys, and the scratch folders an earlier Arke left.
+    crate::archive_viewer::init(cx);
     let list = Some("FileList");
     cx.bind_keys([
         KeyBinding::new("escape", Escape, list),

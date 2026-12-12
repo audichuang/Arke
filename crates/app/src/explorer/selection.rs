@@ -780,9 +780,7 @@ impl Explorer {
             if !self.quick_look.open {
                 self.toggle_quick_look(cx);
             }
-        } else if self.extracts_on_open(&path, cx) {
-            self.extract_archive(path, false, None, cx);
-        } else {
+        } else if !self.open_archive_in_arke(&path, cx) {
             self.open_file(path, cx);
         }
     }

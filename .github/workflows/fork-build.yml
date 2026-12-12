@@ -90,6 +90,10 @@ jobs:
       - name: screenshot
         shell: powershell
         run: ./.github/fork/subject-shot.ps1 -Exe "dist/arke-$env:VERSION.exe"
+      # The archive viewer on sample archives, its password bar included.
+      - name: archive viewer screenshots
+        shell: powershell
+        run: ./.github/fork/viewer-shot.ps1 -Exe "dist/arke-$env:VERSION.exe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

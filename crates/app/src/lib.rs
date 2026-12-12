@@ -80,6 +80,7 @@ mod app_windows;
 mod archive_password;
 // Fork: passwords from the archive's name.
 mod archive_rules;
+mod archive_viewer;
 mod ask;
 mod assets;
 mod bench;

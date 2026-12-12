@@ -200,8 +200,12 @@ fn a_double_click_extracts_when_set(cx: &mut TestAppContext) {
     let (sandbox, _guard) = sandbox();
     let (ws, view, cx) = open(cx, &sandbox);
     cx.update(|_, cx| {
-        crate::settings::SettingsStore::global(cx)
-            .update(cx, |s, cx| s.update(|st| st.extract_on_open = true, cx));
+        crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
+            s.update(
+                |st| st.archive_open = crate::archive_viewer::ArchiveOpen::Extract,
+                cx,
+            );
+        });
     });
     cx.run_until_parked();
 
