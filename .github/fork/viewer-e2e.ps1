@@ -12,7 +12,7 @@ param([Parameter(Mandatory)] [string] $Exe)
 $ErrorActionPreference = 'Stop'
 $out = Join-Path $PWD 'shots'
 New-Item -ItemType Directory -Force $out | Out-Null
-function Log($m) { Write-Host $m; Add-Content "$out\e2e-log.txt" $m }
+function Log($m) { Write-Host $m; Add-Content "$out\e2e-log.txt" $m -Encoding UTF8 }
 $failed = @()
 function Check($ok, $what) { if ($ok) { Log "  ok: $what" } else { Log "  FAILED: $what"; $script:failed += $what } }
 
@@ -299,8 +299,12 @@ if ($have7z) {
   Shot $v 'e2e-huge'
   $before = @(Get-Process | Select-Object -ExpandProperty Id)
   Keys $v '{HOME}{ENTER}' 1000
+  # Closed while it is written, not before it starts nor after it ends.
   $part = @(Get-ChildItem $scratchRoot -Recurse -Filter 'huge.bin' -ErrorAction SilentlyContinue)
-  if ($part.Count) { Log ("  written after 1 s: {0:N0} MB" -f ($part[0].Length / 1MB)) }
+  Check ($part.Count -eq 1) 'huge.bin is being written when the window closes'
+  $opening = @(Items $v | Where-Object { $_.Current.Name -like '*huge.bin*' }).Count
+  if ($part.Count) { Log ("  written after 1 s: {0:N0} MB (as reported)" -f ($part[0].Length / 1MB)) }
+  Check (@(Get-Process OpenWith -ErrorAction SilentlyContinue).Count -eq 0) 'not finished yet (no app asked to open it)'
   Shot $v 'e2e-huge-opening'
   Close $v
   $gone = $false
