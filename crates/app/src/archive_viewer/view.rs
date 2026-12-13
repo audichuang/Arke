@@ -12,7 +12,7 @@ use rust_i18n::t;
 
 use super::{
     ArchiveViewer, CONTEXT, Load, Status, Step, ViewerClose, ViewerFirst, ViewerLast, ViewerNext,
-    ViewerOpen, ViewerPrev, ViewerUp, location, window_title,
+    ViewerNextControl, ViewerOpen, ViewerPrev, ViewerPrevControl, ViewerUp, location, window_title,
 };
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
@@ -60,6 +60,8 @@ impl Render for ArchiveViewer {
             .on_action(cx.listener(|this, _: &ViewerNext, _, cx| this.step(Step::Next, cx)))
             .on_action(cx.listener(|this, _: &ViewerFirst, _, cx| this.step(Step::First, cx)))
             .on_action(cx.listener(|this, _: &ViewerLast, _, cx| this.step(Step::Last, cx)))
+            .on_action(|_: &ViewerNextControl, window, cx| window.focus_next(cx))
+            .on_action(|_: &ViewerPrevControl, window, cx| window.focus_prev(cx))
             .size_full()
             .flex()
             .flex_col()
@@ -189,6 +191,7 @@ impl ArchiveViewer {
                 )
                 .variant(ButtonVariant::Primary)
                 .disabled(ask.checking)
+                .key_stop()
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.submit_password(cx))),
             );
         let wrong = ask.wrong.then(|| {
@@ -330,7 +333,9 @@ impl ArchiveViewer {
                     )
                     .on_click(cx.listener(move |this, event: &ClickEvent, _, cx| {
                         this.cursor = Some(ix);
-                        if event.click_count() >= 2 {
+                        // Only the even clicks of a quick run: a third click lands on whatever
+                        // the second one brought up.
+                        if crate::press_guard::is_double_click(event.click_count()) {
                             this.open_row(ix, cx);
                         }
                         cx.notify();
@@ -366,7 +371,9 @@ impl ArchiveViewer {
         let totals = match &self.load {
             Load::Ready(contents) => {
                 let files = contents.items.iter().filter(|i| !i.is_dir);
-                let (count, size) = files.fold((0usize, 0u64), |(n, s), i| (n + 1, s + i.size));
+                let (count, size) = files.fold((0usize, 0u64), |(n, s), i| {
+                    (n + 1, s.saturating_add(i.size))
+                });
                 tn!(
                     "archive_viewer.totals",
                     count,
@@ -405,6 +412,7 @@ impl ArchiveViewer {
                             t!("archive_viewer.extract_all").into_owned(),
                         )
                         .disabled(!ready)
+                        .key_stop()
                         .on_click(cx.listener(
                             |this, _: &ClickEvent, window, cx| {
                                 this.extract_all(window, cx);
@@ -417,6 +425,7 @@ impl ArchiveViewer {
                             t!("archive_viewer.close").into_owned(),
                         )
                         .variant(ButtonVariant::Primary)
+                        .key_stop()
                         .on_click(|_: &ClickEvent, window, _| window.remove_window()),
                     ),
             )

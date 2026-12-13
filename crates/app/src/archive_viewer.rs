@@ -37,7 +37,11 @@ actions!(
         ViewerPrev,
         ViewerNext,
         ViewerFirst,
-        ViewerLast
+        ViewerLast,
+        /// Tab: the window's next control.
+        ViewerNextControl,
+        /// Shift+Tab: the window's previous control.
+        ViewerPrevControl
     ]
 );
 
@@ -71,6 +75,8 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("down", ViewerNext, Some(CONTEXT)),
         KeyBinding::new("home", ViewerFirst, Some(CONTEXT)),
         KeyBinding::new("end", ViewerLast, Some(CONTEXT)),
+        KeyBinding::new("tab", ViewerNextControl, Some(CONTEXT)),
+        KeyBinding::new("shift-tab", ViewerPrevControl, Some(CONTEXT)),
     ]);
     if let Some(root) = scratch_root() {
         spawn_thread("archive-view-sweep", move || browse::sweep(&root, SETTLED));
@@ -277,6 +283,7 @@ pub(crate) struct ArchiveViewer {
     explorer: WeakEntity<Explorer>,
     focus: FocusHandle,
     load: Load,
+    _subscriptions: Vec<gpui::Subscription>,
     /// A password that opens it (checked), once known.
     password: Option<String>,
     ask: Option<Ask>,
@@ -310,9 +317,26 @@ impl ArchiveViewer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        // Light or dark, the accent and the material, as the main window has them.
+        crate::workspace::apply_theme(window, cx);
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
+        let mut subscriptions = vec![
+            cx.observe_window_appearance(window, |_, window, cx| {
+                crate::workspace::apply_theme(window, cx);
+                window.refresh();
+            }),
+            // A control that goes away with the keyboard on it (the password bar once unlocked)
+            // leaves nothing focused, and then Tab has nowhere to start.
+            cx.on_focus_lost(window, |this, window, cx| {
+                crate::workspace::focus_lost(window);
+                window.focus(&this.focus, cx);
+            }),
+        ];
+        // The size units.
+        subscriptions.extend(crate::redraw::follow(crate::redraw::Stores::SETTINGS, cx));
         let mut this = Self {
+            _subscriptions: subscriptions,
             archive,
             kind,
             services,
@@ -427,7 +451,7 @@ impl ArchiveViewer {
 
     fn ask_password(&mut self, hit: arke_core::archive_rules::RuleHit, cx: &mut Context<Self>) {
         let input = cx.new(|cx| {
-            let mut input = TextInput::new("", cx);
+            let mut input = TextInput::new("", cx).key_stop();
             input.set_masked(true, cx);
             input
         });
