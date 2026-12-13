@@ -98,7 +98,7 @@ fn zip_contents(
         if entry.is_symlink() {
             continue;
         }
-        let is_dir = entry.is_dir();
+        let is_dir = names_a_folder(entry.name_raw(), decode_legacy);
         contents.encrypted |= entry.encrypted() && !is_dir;
         contents.items.push(Item {
             index,
@@ -270,6 +270,16 @@ fn leaf(raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("file"))
 }
 
+/// Whether a zip entry's name ends in a folder's slash, read in the code page it is in: the zip
+/// crate's own check takes a trailing 0x5C for a backslash, and in Big5 or Shift-JIS that byte
+/// ends characters such as 許 or 表.
+fn names_a_folder(raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -> bool {
+    match std::str::from_utf8(raw) {
+        Ok(name) => name.ends_with(['/', '\\']),
+        Err(_) => raw.ends_with(b"/") || decode_legacy(raw).ends_with(['/', '\\']),
+    }
+}
+
 /// The error for an index that isn't a file of the archive.
 fn no_such_entry(dest: &Path) -> ArchiveError {
     ArchiveError::Read {
@@ -290,7 +300,7 @@ fn zip_one(
         let entry = zip
             .by_index_data(index)
             .map_err(|source| ArchiveError::CorruptZip { source })?;
-        if entry.is_dir() {
+        if names_a_folder(entry.name_raw(), opts.decode_legacy) {
             return Err(no_such_entry(dest));
         }
         #[expect(

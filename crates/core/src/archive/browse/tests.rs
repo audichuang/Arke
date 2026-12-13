@@ -480,3 +480,191 @@ fn a_file_from_a_downloaded_archive_keeps_its_mark_of_the_web() {
     assert_eq!(fs::read_to_string(stream(&path)).unwrap(), zone);
     assert!(fs::metadata(&path).unwrap().permissions().readonly());
 }
+
+/// A zip written byte by byte: stored entries, names as given (no UTF-8 flag), as old Windows
+/// tools wrote them in the system's code page.
+fn raw_zip(path: &Path, entries: &[(&[u8], &[u8])]) {
+    let (mut out, mut central) = (Vec::new(), Vec::new());
+    for (name, data) in entries {
+        let offset = u32::try_from(out.len()).unwrap();
+        let crc = crc32fast::hash(data);
+        let (len, name_len) = (
+            u32::try_from(data.len()).unwrap(),
+            u16::try_from(name.len()).unwrap(),
+        );
+        out.extend_from_slice(&0x0403_4b50_u32.to_le_bytes());
+        for v in [20_u16, 0, 0, 0, 0x21] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in [crc, len, len] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        out.extend_from_slice(&name_len.to_le_bytes());
+        out.extend_from_slice(&0_u16.to_le_bytes());
+        out.extend_from_slice(name);
+        out.extend_from_slice(data);
+        central.extend_from_slice(&0x0201_4b50_u32.to_le_bytes());
+        for v in [20_u16, 20, 0, 0, 0, 0x21] {
+            central.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in [crc, len, len] {
+            central.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in [name_len, 0, 0, 0, 0] {
+            central.extend_from_slice(&v.to_le_bytes());
+        }
+        central.extend_from_slice(&0_u32.to_le_bytes());
+        central.extend_from_slice(&offset.to_le_bytes());
+        central.extend_from_slice(name);
+    }
+    let (cd_at, cd_len) = (
+        u32::try_from(out.len()).unwrap(),
+        u32::try_from(central.len()).unwrap(),
+    );
+    let count = u16::try_from(entries.len()).unwrap();
+    out.extend_from_slice(&central);
+    out.extend_from_slice(&0x0605_4b50_u32.to_le_bytes());
+    for v in [0_u16, 0, count, count] {
+        out.extend_from_slice(&v.to_le_bytes());
+    }
+    out.extend_from_slice(&cd_len.to_le_bytes());
+    out.extend_from_slice(&cd_at.to_le_bytes());
+    out.extend_from_slice(&0_u16.to_le_bytes());
+    fs::write(path, out).unwrap();
+}
+
+/// Big5 for the few characters the test names use: each ends in 0x5C, the byte of a backslash.
+fn big5(bytes: &[u8]) -> String {
+    let mut out = String::new();
+    let mut rest = bytes;
+    while let Some((&b, tail)) = rest.split_first() {
+        let pair = match (b, tail.first()) {
+            (0xB3, Some(0x5C)) => Some('許'),
+            (0xA5, Some(0x5C)) => Some('功'),
+            (0xBB, Some(0x5C)) => Some('蓋'),
+            _ => None,
+        };
+        if let Some(c) = pair {
+            out.push(c);
+            rest = &tail[1..];
+        } else {
+            out.push(char::from(b));
+            rest = tail;
+        }
+    }
+    out
+}
+
+/// Big5 names whose second byte is a backslash's are one name, not a folder and what is in it.
+#[test]
+fn a_big5_name_holding_a_backslash_byte_stays_one_file() {
+    let dir = temp();
+    let path = dir.path().join("big5.zip");
+    raw_zip(
+        &path,
+        &[
+            (b"\xB3\x5C", b"one"),
+            (b"\xB3\x5C\xA5\x5C\xBB\x5C.txt", b"three"),
+        ],
+    );
+    let contents = contents(&path, ArchiveKind::Zip, None, &big5).unwrap();
+    let paths: Vec<(&str, bool)> = contents
+        .items
+        .iter()
+        .map(|i| (i.path.as_str(), i.is_dir))
+        .collect();
+    assert_eq!(paths, [("許", false), ("許功蓋.txt", false)]);
+    assert_eq!(
+        names(&children(&contents.items, "")),
+        [("許", false), ("許功蓋.txt", false)]
+    );
+    let out = extract_one(
+        &path,
+        ArchiveKind::Zip,
+        1,
+        None,
+        &dir.path().join("1"),
+        &big5,
+    )
+    .unwrap();
+    assert_eq!(out.file_name().unwrap(), "許功蓋.txt");
+    assert_eq!(fs::read(&out).unwrap(), b"three");
+}
+
+/// Names that point out of the folder or that Windows keeps for devices still come out inside
+/// the slot they were given.
+#[test]
+fn a_hostile_name_is_written_inside_its_slot() {
+    let dir = temp();
+    let path = dir.path().join("hostile.zip");
+    let names: [&[u8]; 6] = [
+        b"../escape.txt",
+        b"sub/../../escape2.txt",
+        b"/abs.txt",
+        b"CON.txt",
+        b"a:b.txt",
+        b"trailing.txt.",
+    ];
+    let entries: Vec<(&[u8], &[u8])> = names.iter().map(|n| (*n, &b"x"[..])).collect();
+    raw_zip(&path, &entries);
+    contents(&path, ArchiveKind::Zip, None, &plain).unwrap();
+    for index in 0..names.len() {
+        let dest = dir.path().join("slots").join(index.to_string());
+        let out = extract_one(&path, ArchiveKind::Zip, index, None, &dest, &plain).unwrap();
+        assert_eq!(out.parent(), Some(dest.as_path()), "{out:?}");
+        assert!(out.is_file(), "{out:?}");
+    }
+    let mut left: Vec<_> = fs::read_dir(dir.path())
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    left.sort();
+    assert_eq!(left, ["hostile.zip", "slots"]);
+}
+
+/// Tens of thousands of entries (past the 65,535 a plain zip can count) list and open quickly.
+#[test]
+fn an_archive_of_seventy_thousand_files_lists_quickly() {
+    let dir = temp();
+    let path = dir.path().join("many.zip");
+    let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());
+    let options =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    for i in 0..70_000 {
+        zip.start_file(format!("d{:03}/f{i:05}.txt", i % 200), options)
+            .unwrap();
+        zip.write_all(b"x").unwrap();
+    }
+    zip.start_file("one/last.txt", options).unwrap();
+    zip.write_all(b"the last").unwrap();
+    zip.finish().unwrap();
+    let started = std::time::Instant::now();
+    let listed = contents(&path, ArchiveKind::Zip, None, &plain).unwrap();
+    let listing = started.elapsed();
+    let started = std::time::Instant::now();
+    let top = children(&listed.items, "");
+    let folder = children(&listed.items, "d007");
+    let browsing = started.elapsed();
+    eprintln!("70,001 entries: listed in {listing:?}, two folders in {browsing:?}");
+    assert_eq!(listed.items.len(), 70_001);
+    assert_eq!(top.len(), 201);
+    assert_eq!(folder.len(), 350);
+    // Loose: a slow CI machine must not fail it, a quadratic walk would.
+    assert!(listing < Duration::from_secs(20), "{listing:?}");
+    assert!(browsing < Duration::from_secs(5), "{browsing:?}");
+    let last = listed
+        .items
+        .iter()
+        .find(|i| i.path == "one/last.txt")
+        .unwrap();
+    let out = extract_one(
+        &path,
+        ArchiveKind::Zip,
+        last.index,
+        None,
+        &dir.path().join("1"),
+        &plain,
+    )
+    .unwrap();
+    assert_eq!(fs::read(&out).unwrap(), b"the last");
+}
