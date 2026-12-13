@@ -268,8 +268,16 @@ const fn copy_zone(_: &Path, _: &Path) {}
 /// The name a file is written under: its own, as extracting would write it, or a stand-in for
 /// a name that isn't safe on disk.
 fn leaf(raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -> PathBuf {
-    safe_relative_path(raw, decode_legacy)
-        .and_then(|rel| rel.file_name().map(PathBuf::from))
+    let name_of = |raw: &[u8]| {
+        safe_relative_path(raw, decode_legacy).and_then(|rel| rel.file_name().map(PathBuf::from))
+    };
+    // A path refused as a whole (`/top.txt`, `../a.txt`) still has a name as listed, checked
+    // the same way on its own.
+    name_of(raw)
+        .or_else(|| {
+            let listed = tidy(&display_name(raw, decode_legacy));
+            name_of(listed.rsplit('/').next()?.as_bytes())
+        })
         .unwrap_or_else(|| PathBuf::from("file"))
 }
 
