@@ -317,8 +317,10 @@ fn extract_all_extracts_next_to_it(cx: &mut TestAppContext) {
     screen::click(&mut vcx, &t!("archive_viewer.extract_all"));
     wait(cx, "the window to close", |cx| viewers(cx).is_empty());
     let a = sandbox.join("plain").join("docs").join("a.txt");
-    wait(cx, "extracted", |_| a.exists());
-    assert_eq!(std::fs::read(a).unwrap(), b"alpha");
+    // Written on another thread: read it once it is all there.
+    wait(cx, "extracted", |_| {
+        std::fs::read(&a).is_ok_and(|d| d == b"alpha")
+    });
 }
 
 /// The setting still hands archives to the app Windows has for them.
@@ -425,6 +427,11 @@ fn tab_reaches_every_button_of_the_viewer(cx: &mut TestAppContext) {
     double_click(cx, "secret.zip");
     let mut vcx = the_viewer(cx);
     wait(&mut vcx, "the password bar", asks_password);
+    // The password field has the keyboard from the start.
+    let field = Screen::read(&mut vcx)
+        .focus_holder()
+        .map(|n| n.id())
+        .expect("something has the keyboard");
     let mut reached = Vec::new();
     for _ in 0..12 {
         vcx.simulate_keystrokes("tab");
@@ -444,20 +451,24 @@ fn tab_reaches_every_button_of_the_viewer(cx: &mut TestAppContext) {
     }
     // Back to the field (Tab went on past it), then unlocked: the bar goes and Tab still
     // reaches Extract all.
-    for _ in 0..12 {
-        if Screen::read(&mut vcx)
+    let on_field = |vcx: &mut VisualTestContext| {
+        Screen::read(vcx)
             .focus_holder()
-            .is_some_and(|n| n.role() == "TextInput")
-        {
+            .is_some_and(|n| n.id() == field)
+    };
+    let mut holders = Vec::new();
+    for _ in 0..12 {
+        if on_field(&mut vcx) {
             break;
         }
         vcx.simulate_keystrokes("tab");
+        if let Some(n) = Screen::read(&mut vcx).focus_holder() {
+            holders.push(format!("{} {:?}", n.role(), n.label()));
+        }
     }
     assert!(
-        Screen::read(&mut vcx)
-            .focus_holder()
-            .is_some_and(|n| n.role() == "TextInput"),
-        "Tab never came back to the password field"
+        on_field(&mut vcx),
+        "Tab never came back to the password field: {holders:?}"
     );
     vcx.simulate_input("secret");
     vcx.simulate_keystrokes("enter");
