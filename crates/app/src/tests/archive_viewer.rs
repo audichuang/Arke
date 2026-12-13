@@ -445,7 +445,8 @@ fn tab_reaches_every_button_of_the_viewer(cx: &mut TestAppContext) {
     // Unlocked, the bar goes and Tab still reaches Extract all.
     vcx.simulate_input("secret");
     vcx.simulate_keystrokes("enter");
-    wait(&mut vcx, "the listing", |vcx| !rows(vcx).is_empty());
+    // The password is checked on another thread; Extract all is off until it is taken.
+    wait(&mut vcx, "the password taken", |vcx| !asks_password(vcx));
     let extract = t!("archive_viewer.extract_all").into_owned();
     let mut found = false;
     for _ in 0..12 {
@@ -532,8 +533,9 @@ fn tab_comes_back_to_the_list(cx: &mut TestAppContext) {
     let mut back = false;
     for _ in 0..12 {
         vcx.simulate_keystrokes("tab");
+        // The window itself holds the keyboard for the list (a screen reader reads its row).
         if Screen::read(&mut vcx)
-            .focused()
+            .focus_holder()
             .is_some_and(|n| n.role() == "Dialog" && n.label() == "plain.zip")
         {
             back = true;
