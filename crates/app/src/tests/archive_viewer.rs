@@ -370,6 +370,38 @@ fn a_7z_with_hidden_names_lists_once_the_password_is_given(cx: &mut TestAppConte
     assert_eq!(std::fs::read(opened).unwrap(), b"second");
 }
 
+/// An archive replaced on disk while it is shown (a sync tool, a new download) is read again
+/// instead of opening whatever file now sits where the clicked one was.
+#[gpui::test]
+fn a_replaced_archive_is_read_again_before_a_file_opens(cx: &mut TestAppContext) {
+    use std::io::Write as _;
+    let _root = Root::new();
+    let (sandbox, _guard) = sandbox("plain.zip");
+    let shell = Arc::new(FakeShell::default());
+    let (_view, cx) = open(cx, &sandbox, "plain.zip", &shell);
+    double_click(cx, "plain.zip");
+    let mut vcx = the_viewer(cx);
+    wait(&mut vcx, "the listing", |vcx| !rows(vcx).is_empty());
+    {
+        let mut zip =
+            zip::ZipWriter::new(std::fs::File::create(sandbox.join("plain.zip")).unwrap());
+        let opts = zip::write::SimpleFileOptions::default();
+        zip.start_file("other.txt", opts).unwrap();
+        zip.write_all(b"a different archive now").unwrap();
+        zip.start_file("z.txt", opts).unwrap();
+        zip.write_all(b"z").unwrap();
+        zip.finish().unwrap();
+    }
+    // b.txt, as listed before.
+    vcx.simulate_keystrokes("down enter");
+    let changed = t!("archive_viewer.changed").into_owned();
+    wait(&mut vcx, "said changed", |vcx| shows(vcx, &changed));
+    wait(&mut vcx, "read again", |vcx| {
+        rows(vcx) == ["other.txt", "z.txt"]
+    });
+    assert!(shell.opened.lock().is_empty(), "nothing opened");
+}
+
 /// 0.12.3-fork.1's switch, still in settings files, changes nothing and leaves the rest read.
 #[test]
 fn the_old_extract_switch_leaves_the_other_settings_alone() {
