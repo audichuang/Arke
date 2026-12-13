@@ -94,6 +94,11 @@ jobs:
       - name: archive viewer screenshots
         shell: powershell
         run: ./.github/fork/viewer-shot.ps1 -Exe "dist/arke-$env:VERSION.exe"
+      # The viewer on big, deep, Chinese-named and protected archives, with the real mouse.
+      - name: archive viewer end to end
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./.github/fork/viewer-e2e.ps1 -Exe "dist/arke-$env:VERSION.exe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
