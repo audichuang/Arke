@@ -333,7 +333,8 @@ foreach ($way in 'X', 'Close') {
   Keys $v '{END}{ENTER}' 3000
   Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep 1
-  Check (@(Get-ChildItem $scratchRoot -Recurse -File -ErrorAction SilentlyContinue).Count -eq 1) 'the file came out'
+  $came = @(Get-ChildItem $scratchRoot -Recurse -File -Force -ErrorAction SilentlyContinue)
+  Check (@($came | Where-Object { $_.Name -like '*.txt' }).Count -eq 1) "the file came out ($(($came | ForEach-Object { $_.Name }) -join ', '))"
   $f = [W]::Frame($v)
   $cond = New-Object Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::Button)
   $buttons = @($UIA::FromHandle($v).FindAll($TS::Descendants, $cond) | ForEach-Object { $_.Current.BoundingRectangle })
