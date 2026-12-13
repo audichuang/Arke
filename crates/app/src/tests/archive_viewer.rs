@@ -413,3 +413,73 @@ fn the_old_extract_switch_leaves_the_other_settings_alone() {
         serde_json::from_str(r#"{"archive_open": "extract"}"#).unwrap();
     assert_eq!(set.archive_open, ArchiveOpen::Extract);
 }
+
+/// Tab walks every control of the window, the buttons at the bottom too, without a mouse.
+#[gpui::test]
+fn tab_reaches_every_button_of_the_viewer(cx: &mut TestAppContext) {
+    let _root = Root::new();
+    let _rules = Rules::new(None);
+    let (sandbox, _guard) = sandbox("secret.zip");
+    let shell = Arc::new(FakeShell::default());
+    let (_view, cx) = open(cx, &sandbox, "secret.zip", &shell);
+    double_click(cx, "secret.zip");
+    let mut vcx = the_viewer(cx);
+    wait(&mut vcx, "the password bar", asks_password);
+    let mut reached = Vec::new();
+    for _ in 0..12 {
+        vcx.simulate_keystrokes("tab");
+        if let Some(node) = Screen::read(&mut vcx).focused() {
+            reached.push(node.label().to_owned());
+        }
+    }
+    for want in [
+        t!("archive_viewer.password_ok"),
+        t!("archive_rules.edit"),
+        t!("archive_viewer.close"),
+    ] {
+        assert!(
+            reached.iter().any(|r| *r == *want),
+            "{want} not in {reached:?}"
+        );
+    }
+    // Unlocked, the bar goes and Tab still reaches Extract all.
+    vcx.simulate_input("secret");
+    vcx.simulate_keystrokes("enter");
+    wait(&mut vcx, "the listing", |vcx| !rows(vcx).is_empty());
+    let extract = t!("archive_viewer.extract_all").into_owned();
+    let mut found = false;
+    for _ in 0..12 {
+        vcx.simulate_keystrokes("tab");
+        if Screen::read(&mut vcx)
+            .focused()
+            .is_some_and(|n| n.label() == extract)
+        {
+            found = true;
+            break;
+        }
+    }
+    assert!(found, "Tab never reached Extract all");
+}
+
+/// A file named .zip that isn't one says so, and leaves nothing behind once closed.
+#[gpui::test]
+fn a_file_that_only_looks_like_a_zip_says_so(cx: &mut TestAppContext) {
+    let root = Root::new();
+    let (sandbox, _guard) = sandbox("plain.zip");
+    std::fs::write(sandbox.join("plain.zip"), b"just some text, not a zip").unwrap();
+    let shell = Arc::new(FakeShell::default());
+    let (_view, cx) = open(cx, &sandbox, "plain.zip", &shell);
+    double_click(cx, "plain.zip");
+    let mut vcx = the_viewer(cx);
+    let loading = t!("archive_viewer.loading").into_owned();
+    wait(&mut vcx, "the error", |vcx| !shows(vcx, &loading));
+    assert!(rows(&mut vcx).is_empty());
+    assert!(!asks_password(&mut vcx));
+    vcx.simulate_keystrokes("enter down end backspace");
+    vcx.simulate_keystrokes("escape");
+    wait(cx, "the viewer to close", |cx| viewers(cx).is_empty());
+    wait(cx, "its scratch folder to go", |_| {
+        root.folders().is_empty()
+    });
+    assert!(shell.opened.lock().is_empty());
+}
