@@ -713,3 +713,63 @@ fn an_archive_of_seventy_thousand_files_lists_quickly() {
     .unwrap();
     assert_eq!(fs::read(&out).unwrap(), b"the last");
 }
+
+/// Doubled or leading slashes in a name don't make folders that look empty.
+#[test]
+fn doubled_slashes_still_show_what_a_folder_holds() {
+    let dir = temp();
+    let path = dir.path().join("slashes.zip");
+    raw_zip(
+        &path,
+        &[(b"docs//invoice.txt", b"inv"), (b"/top.txt", b"top")],
+    );
+    let listed = contents(&path, ArchiveKind::Zip, None, &plain).unwrap();
+    assert_eq!(
+        names(&children(&listed.items, "")),
+        [("docs", true), ("top.txt", false)]
+    );
+    assert_eq!(
+        names(&children(&listed.items, "docs")),
+        [("invoice.txt", false)]
+    );
+    let out = extract_one(
+        &path,
+        ArchiveKind::Zip,
+        0,
+        None,
+        &dir.path().join("1"),
+        &plain,
+    )
+    .unwrap();
+    assert_eq!(fs::read(&out).unwrap(), b"inv");
+}
+
+/// A file an app holds stays when its viewer closes; the viewer's other files go anyway.
+#[cfg(windows)]
+#[test]
+fn one_held_file_does_not_keep_the_others() {
+    use std::os::windows::fs::OpenOptionsExt as _;
+    let root = temp();
+    let mut scratch = Scratch::new(root.path()).unwrap();
+    let mut files = Vec::new();
+    for name in ["a.docx", "b.txt", "c.txt"] {
+        let slot = scratch.next_slot();
+        fs::create_dir_all(&slot).unwrap();
+        let file = slot.join(name);
+        fs::write(&file, name).unwrap();
+        let mut permissions = fs::metadata(&file).unwrap().permissions();
+        permissions.set_readonly(true);
+        fs::set_permissions(&file, permissions).unwrap();
+        files.push(file);
+    }
+    let open = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&files[0])
+        .unwrap();
+    drop(scratch);
+    assert!(files[0].exists(), "still open in its app");
+    assert!(!files[1].exists() && !files[2].exists(), "the others go");
+    assert!(!files[1].parent().unwrap().exists(), "and their folders");
+    drop(open);
+}

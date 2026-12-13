@@ -319,7 +319,8 @@ impl ArchiveViewer {
     ) -> Self {
         // Light or dark, the accent and the material, as the main window has them.
         crate::workspace::apply_theme(window, cx);
-        let focus = cx.focus_handle();
+        // In the Tab cycle with the buttons, or Tab would leave the list for good.
+        let focus = cx.focus_handle().tab_stop(true);
         window.focus(&focus, cx);
         let mut subscriptions = vec![
             cx.observe_window_appearance(window, |_, window, cx| {

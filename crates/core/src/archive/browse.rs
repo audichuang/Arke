@@ -103,7 +103,7 @@ fn zip_contents(
         contents.encrypted |= entry.encrypted() && !is_dir;
         contents.items.push(Item {
             index,
-            path: display_name(entry.name_raw(), decode_legacy),
+            path: tidy(&display_name(entry.name_raw(), decode_legacy)),
             size: if is_dir { 0 } else { entry.size() },
             is_dir,
         });
@@ -131,7 +131,7 @@ fn seven_zip_contents(
         }
         contents.items.push(Item {
             index,
-            path: display_name(entry.name.as_bytes(), decode_legacy),
+            path: tidy(&display_name(entry.name.as_bytes(), decode_legacy)),
             size: if entry.is_directory { 0 } else { entry.size },
             is_dir: entry.is_directory,
         });
@@ -271,6 +271,18 @@ fn leaf(raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -> PathBuf {
     safe_relative_path(raw, decode_legacy)
         .and_then(|rel| rel.file_name().map(PathBuf::from))
         .unwrap_or_else(|| PathBuf::from("file"))
+}
+
+/// A path as browsed: no empty parts (`docs//a.txt`, `/a.txt`), which would make folders with
+/// nothing in them. Files are opened by index, so what is extracted doesn't change.
+fn tidy(path: &str) -> String {
+    if !path.contains("//") && !path.starts_with('/') {
+        return path.to_owned();
+    }
+    path.split('/')
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("/")
 }
 
 /// Turns a name that isn't UTF-8 into text, in the system's code page.
@@ -522,11 +534,15 @@ pub fn sweep(root: &Path, settled: std::time::Duration) {
 }
 
 /// Removes `dir` and what is in it as far as it can, read-only files included (the files opened
-/// from a viewer are read-only).
+/// from a viewer are read-only). A file an app still holds stays, with the folders it is in;
+/// everything else goes.
 pub fn remove_tree(dir: &Path) {
     if fs::remove_dir_all(dir).is_ok() || !dir.exists() {
         return;
     }
+    // One held file can stop remove_dir_all before the rest: file by file, then the folders
+    // left empty, deepest first.
+    let mut folders = Vec::new();
     let mut stack = vec![dir.to_path_buf()];
     while let Some(at) = stack.pop() {
         let Ok(entries) = fs::read_dir(&at) else {
@@ -536,7 +552,9 @@ pub fn remove_tree(dir: &Path) {
             let path = entry.path();
             if entry.file_type().is_ok_and(|t| t.is_dir()) {
                 stack.push(path);
-            } else if let Ok(meta) = entry.metadata() {
+                continue;
+            }
+            if let Ok(meta) = entry.metadata() {
                 let mut permissions = meta.permissions();
                 if permissions.readonly() {
                     #[expect(
@@ -547,9 +565,13 @@ pub fn remove_tree(dir: &Path) {
                     let _ = fs::set_permissions(&path, permissions);
                 }
             }
+            let _ = fs::remove_file(&path);
         }
+        folders.push(at);
     }
-    let _ = fs::remove_dir_all(dir);
+    for folder in folders.iter().rev() {
+        let _ = fs::remove_dir(folder);
+    }
 }
 
 #[cfg(test)]
