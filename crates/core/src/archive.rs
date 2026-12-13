@@ -2078,12 +2078,14 @@ fn extract_zip(
             Place::At(rel) => Some(rel),
             Place::Skip | Place::Unsafe => None,
         };
+        // Fork: a Big5 or Shift-JIS name ending in 0x5C isn't a folder (`browse::names_a_folder`).
+        let dir = browse::names_a_folder(entry.name_raw(), Some(opts.decode_legacy));
         ZipEntryInfo {
             index,
-            encrypted: entry.encrypted() && !entry.is_dir(),
+            encrypted: entry.encrypted() && !dir,
             method: zip_method(&entry),
-            dir: entry.is_dir(),
-            makes: entry.is_dir() && rel.as_ref().is_some_and(|rel| places.makes(rel)),
+            dir,
+            makes: dir && rel.as_ref().is_some_and(|rel| places.makes(rel)),
             rel,
         }
     };
@@ -2155,7 +2157,7 @@ fn extract_zip_entry<R: Read + io::Seek>(
         return Ok(ZipOutcome::Unsafe);
     }
     let modified = dates::of_zip(&entry, opts.local_time);
-    if entry.is_dir() {
+    if info.dir {
         dest.make_folder(rel)?;
         return Ok(ZipOutcome::Dir(modified.filter(|_| info.makes)));
     }

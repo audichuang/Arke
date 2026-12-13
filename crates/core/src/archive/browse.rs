@@ -99,7 +99,7 @@ fn zip_contents(
         if entry.is_symlink() {
             continue;
         }
-        let is_dir = names_a_folder(entry.name_raw(), decode_legacy);
+        let is_dir = names_a_folder(entry.name_raw(), Some(decode_legacy));
         contents.encrypted |= entry.encrypted() && !is_dir;
         contents.items.push(Item {
             index,
@@ -273,13 +273,21 @@ fn leaf(raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("file"))
 }
 
+/// Turns a name that isn't UTF-8 into text, in the system's code page.
+pub(crate) type Decode<'a> = dyn Fn(&[u8]) -> String + 'a;
+
 /// Whether a zip entry's name ends in a folder's slash, read in the code page it is in: the zip
-/// crate's own check takes a trailing 0x5C for a backslash, and in Big5 or Shift-JIS that byte
-/// ends characters such as 許 or 表.
-fn names_a_folder(raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -> bool {
+/// crate's own check (`is_dir`) takes a trailing 0x5C for a backslash, and in Big5 or Shift-JIS
+/// that byte ends characters such as 許 or 表. Listing, opening one file and extracting all
+/// (`archive.rs`) use this; without a decoder (checking a password, `probe.rs`) a name that
+/// isn't UTF-8 is a folder only with a trailing `/`.
+pub(crate) fn names_a_folder(raw: &[u8], decode_legacy: Option<&Decode<'_>>) -> bool {
     match std::str::from_utf8(raw) {
         Ok(name) => name.ends_with(['/', '\\']),
-        Err(_) => raw.ends_with(b"/") || decode_legacy(raw).ends_with(['/', '\\']),
+        Err(_) => {
+            raw.ends_with(b"/")
+                || decode_legacy.is_some_and(|decode| decode(raw).ends_with(['/', '\\']))
+        }
     }
 }
 
@@ -308,7 +316,7 @@ fn zip_one(
         let entry = zip
             .by_index_data(index)
             .map_err(|source| ArchiveError::CorruptZip { source })?;
-        if names_a_folder(entry.name_raw(), opts.decode_legacy) {
+        if names_a_folder(entry.name_raw(), Some(opts.decode_legacy)) {
             return Err(no_such_entry(dest));
         }
         #[expect(
