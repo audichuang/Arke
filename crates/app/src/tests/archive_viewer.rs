@@ -245,6 +245,43 @@ fn a_double_click_browses_a_zip_and_opens_its_files(cx: &mut TestAppContext) {
     });
 }
 
+/// Opens b.txt, then closes the viewer with the button labelled `button`: the window goes and
+/// so does the scratch folder holding the file.
+fn closing_takes_the_scratch_folder(cx: &mut TestAppContext, button: &str) {
+    let root = Root::new();
+    let (sandbox, _guard) = sandbox("plain.zip");
+    let shell = Arc::new(FakeShell::default());
+    let (_view, cx) = open(cx, &sandbox, "plain.zip", &shell);
+    double_click(cx, "plain.zip");
+    let mut vcx = the_viewer(cx);
+    wait(&mut vcx, "the listing", |vcx| !rows(vcx).is_empty());
+    vcx.simulate_keystrokes("down enter");
+    wait(&mut vcx, "b.txt opened", |_| {
+        !shell.opened.lock().is_empty()
+    });
+    let opened = shell.opened.lock()[0].clone();
+    assert!(opened.exists());
+    screen::click(&mut vcx, button);
+    wait(cx, "the window to close", |cx| viewers(cx).is_empty());
+    wait(cx, "the scratch folder to go", |_| {
+        root.folders().is_empty()
+    });
+    assert!(!opened.exists());
+}
+
+/// The Close button at the bottom cleans up as Esc does.
+#[gpui::test]
+fn the_close_button_takes_the_scratch_folder(cx: &mut TestAppContext) {
+    closing_takes_the_scratch_folder(cx, &t!("archive_viewer.close"));
+}
+
+/// So does the X in the title bar (the way a screen reader presses it; the mouse goes through
+/// Windows, which the end-to-end script on the runner clicks for real).
+#[gpui::test]
+fn the_title_bar_x_takes_the_scratch_folder(cx: &mut TestAppContext) {
+    closing_takes_the_scratch_folder(cx, &t!("window.close"));
+}
+
 /// A protected zip whose rule finds its password lists and opens without asking, and says which
 /// rule it was.
 #[gpui::test]
