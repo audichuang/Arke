@@ -7,6 +7,7 @@
 #   deep.zip             30 folders deep
 #   names.zip / big5.zip Chinese names (UTF-8, and Big5 as old Windows tools wrote them)
 #   huge.zip             one 3 GiB file: its size, and closing the window while it is extracted
+#   X and Close          the real mouse on each after a file was opened: nothing left behind
 #   locked file          an app holding an opened file when the window closes, swept later
 param([Parameter(Mandatory)] [string] $Exe)
 $ErrorActionPreference = 'Stop'
@@ -84,6 +85,10 @@ using System; using System.IO; using System.IO.Compression; using System.Text; u
 public static class M {
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+  public static void Click(int x, int y) {
+    SetCursorPos(x, y); System.Threading.Thread.Sleep(150);
+    mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4, 0, 0, 0, UIntPtr.Zero);
+  }
   public static void DoubleClick(int x, int y) {
     SetCursorPos(x, y); System.Threading.Thread.Sleep(80);
     for (int i = 0; i < 2; i++) { mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); }
@@ -317,6 +322,34 @@ if ($have7z) {
   $new = @(Get-Process | Where-Object { $before -notcontains $_.Id } | Select-Object -ExpandProperty ProcessName)
   Log "  processes started since: $($new -join ', ')"
   Check (-not ($new -contains 'OpenWith')) 'no app asked to open the half-written file'
+}
+
+# The real mouse on the title bar's X (Windows handles that click) and on the Close button,
+# each after a file was opened: the window goes and takes its scratch folder along.
+foreach ($way in 'X', 'Close') {
+  Log "closed with $way after opening a file"
+  $v = Open 'names.zip'
+  [void](Listed $v)
+  Keys $v '{END}{ENTER}' 3000
+  Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep 1
+  Check (@(Get-ChildItem $scratchRoot -Recurse -File -ErrorAction SilentlyContinue).Count -eq 1) 'the file came out'
+  $f = [W]::Frame($v)
+  $cond = New-Object Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::Button)
+  $buttons = @($UIA::FromHandle($v).FindAll($TS::Descendants, $cond) | ForEach-Object { $_.Current.BoundingRectangle })
+  $band = if ($way -eq 'X') { $buttons | Where-Object { $_.Y -lt $f.t + 80 } } else { $buttons | Where-Object { $_.Y -gt $f.b - 100 } }
+  $b = $band | Sort-Object { $_.X } | Select-Object -Last 1
+  if ($null -eq $b) { Check $false "no $way button found"; continue }
+  [W]::SetForegroundWindow($v) | Out-Null; Start-Sleep -Milliseconds 300
+  [M]::Click([int]($b.X + $b.Width / 2), [int]($b.Y + $b.Height / 2))
+  for ($i = 0; $i -lt 50 -and [W]::IsWindow($v); $i++) { Start-Sleep -Milliseconds 100 }
+  Check (-not [W]::IsWindow($v)) "$way closes the viewer"
+  $gone = $false
+  for ($i = 0; $i -lt 30 -and -not $gone; $i++) {
+    Start-Sleep -Milliseconds 100
+    $gone = @(Get-ChildItem $scratchRoot -Force -ErrorAction SilentlyContinue).Count -eq 0
+  }
+  Check $gone "$way leaves nothing behind (after $([math]::Round($i / 10, 1)) s)"
 }
 
 Log 'locked file: an app holds an opened file when the window closes'
