@@ -5,6 +5,7 @@
 //! encrypted (7-Zip's default for 7z).
 
 use std::io::Write as _;
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use super::*;
@@ -52,6 +53,20 @@ fn sample_zip(dir: &Path) -> PathBuf {
     }
     zip.finish().unwrap();
     path
+}
+
+/// [`super::extract_one`] never cancelled.
+fn extract_one(
+    archive: &Path,
+    kind: ArchiveKind,
+    index: usize,
+    password: Option<&str>,
+    dest: &Path,
+    decode: &(dyn Fn(&[u8]) -> String + Sync),
+) -> Result<PathBuf, ArchiveError> {
+    let cancel = AtomicBool::new(false);
+    super::extract_one(archive, kind, index, password, dest, &cancel, decode)
+        .map(|path| path.expect("not cancelled"))
 }
 
 fn names(children: &[Child]) -> Vec<(&str, bool)> {
@@ -415,4 +430,53 @@ fn a_sweep_leaves_an_open_viewers_folder() {
     sweep(root.path(), Duration::ZERO);
     assert!(slot.join("z.txt").exists());
     drop(scratch);
+}
+
+/// A viewer closed while its file is extracted stops it: nothing is written, nothing opened.
+#[test]
+fn a_cancelled_file_is_not_written() {
+    let dir = temp();
+    let zip = sample_zip(dir.path());
+    let seven = fixture("aes-data.7z");
+    let cancel = AtomicBool::new(true);
+    for (archive, kind, password) in [
+        (&zip, ArchiveKind::Zip, None),
+        (&seven, ArchiveKind::SevenZip, Some("secret")),
+    ] {
+        let listed = contents(archive, kind, password, &plain).unwrap();
+        let file = listed.items.iter().find(|i| !i.is_dir).unwrap();
+        let dest = dir.path().join(format!("{kind:?}"));
+        let out = super::extract_one(archive, kind, file.index, password, &dest, &cancel, &plain);
+        assert!(matches!(out, Ok(None)), "{kind:?}: {out:?}");
+        let left = fs::read_dir(&dest).map_or(0, Iterator::count);
+        assert_eq!(left, 0, "{kind:?}");
+    }
+}
+
+/// A file taken out of a downloaded archive carries its Mark of the Web, as File Explorer's.
+#[cfg(windows)]
+#[test]
+fn a_file_from_a_downloaded_archive_keeps_its_mark_of_the_web() {
+    let dir = temp();
+    let zip = sample_zip(dir.path());
+    let zone = "[ZoneTransfer]\r\nZoneId=3\r\n";
+    let stream = |p: &Path| {
+        let mut s = p.as_os_str().to_owned();
+        s.push(":Zone.Identifier");
+        PathBuf::from(s)
+    };
+    fs::write(stream(&zip), zone).unwrap();
+    let listed = contents(&zip, ArchiveKind::Zip, None, &plain).unwrap();
+    let file = listed.items.iter().find(|i| !i.is_dir).unwrap();
+    let path = extract_one(
+        &zip,
+        ArchiveKind::Zip,
+        file.index,
+        None,
+        &dir.path().join("o"),
+        &plain,
+    )
+    .unwrap();
+    assert_eq!(fs::read_to_string(stream(&path)).unwrap(), zone);
+    assert!(fs::metadata(&path).unwrap().permissions().readonly());
 }

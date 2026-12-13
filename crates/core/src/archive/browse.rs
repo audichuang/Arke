@@ -205,19 +205,21 @@ pub fn children(items: &[Item], folder: &str) -> Vec<Child> {
 /// needed) under its own name, and returns its path. Read in full and checked (CRC, or AES's
 /// authentication code) before this returns: a wrong password that slips past a check value
 /// fails here as [`ArchiveError::WrongPassword`], and nothing half written is left. The file is
-/// made read-only, since nothing written to it goes back into the archive.
+/// made read-only, since nothing written to it goes back into the archive, and carries the
+/// archive's Mark of the Web, so a file from a downloaded archive opens as one from the internet
+/// (Office's Protected View, SmartScreen). `None`: `cancel` was set, and nothing is left.
 pub fn extract_one(
     archive: &Path,
     kind: ArchiveKind,
     index: usize,
     password: Option<&str>,
     dest: &Path,
+    cancel: &AtomicBool,
     decode_legacy: &(dyn Fn(&[u8]) -> String + Sync),
-) -> Result<PathBuf, ArchiveError> {
+) -> Result<Option<PathBuf>, ArchiveError> {
     crate::fs::debug_assert_not_ui_thread("browse::extract_one", archive);
-    let cancel = AtomicBool::new(false);
     let opts = ExtractOptions {
-        cancel: &cancel,
+        cancel,
         progress: &|_| {},
         decode_legacy,
         password,
@@ -228,13 +230,37 @@ pub fn extract_one(
         ArchiveKind::Zip => zip_one(source, index, dest, &opts)?,
         _ => seven_zip_one(source, index, dest, &opts)?,
     };
+    let Some(path) = path else {
+        return Ok(None);
+    };
+    // Before it is made read-only: the stream can't be written to a read-only file.
+    copy_zone(archive, &path);
     if let Ok(meta) = fs::metadata(&path) {
         let mut permissions = meta.permissions();
         permissions.set_readonly(true);
         let _ = fs::set_permissions(&path, permissions);
     }
-    Ok(path)
+    Ok(Some(path))
 }
+
+/// Copies `from`'s Mark of the Web (its `Zone.Identifier` stream) to `to`, as File Explorer
+/// does for files taken out of a downloaded zip. Nothing to copy (a local archive) is fine.
+#[cfg(windows)]
+fn copy_zone(from: &Path, to: &Path) {
+    let stream = |p: &Path| {
+        let mut s = p.as_os_str().to_owned();
+        s.push(":Zone.Identifier");
+        PathBuf::from(s)
+    };
+    if let Ok(zone) = fs::read(stream(from))
+        && let Err(e) = fs::write(stream(to), zone)
+    {
+        log::warn!("mark of the web not copied to {}: {e}", to.display());
+    }
+}
+
+#[cfg(not(windows))]
+const fn copy_zone(_: &Path, _: &Path) {}
 
 /// The name a file is written under: its own, as extracting would write it, or a stand-in for
 /// a name that isn't safe on disk.
@@ -257,7 +283,7 @@ fn zip_one(
     index: usize,
     dest: &Path,
     opts: &ExtractOptions<'_>,
-) -> Result<PathBuf, ArchiveError> {
+) -> Result<Option<PathBuf>, ArchiveError> {
     let mut zip = zip::ZipArchive::new(BufReader::new(source))
         .map_err(|source| ArchiveError::NotZip { source })?;
     let info = {
@@ -284,8 +310,9 @@ fn zip_one(
     }
     let path = dest.join(info.rel.clone().unwrap_or_default());
     match extract_zip_entry(&mut zip, index, &info, dest, opts, &mut |_| {})? {
-        ZipOutcome::File(Written::Done) => Ok(path),
+        ZipOutcome::File(Written::Done) => Ok(Some(path)),
         ZipOutcome::File(Written::Exists) => Err(ArchiveError::Exists { path }),
+        ZipOutcome::File(Written::Cancelled) => Ok(None),
         _ => Err(no_such_entry(dest)),
     }
 }
@@ -295,7 +322,7 @@ fn seven_zip_one(
     index: usize,
     dest: &Path,
     opts: &ExtractOptions<'_>,
-) -> Result<PathBuf, ArchiveError> {
+) -> Result<Option<PathBuf>, ArchiveError> {
     let given = opts.password.is_some();
     let password = opts.password.map_or_else(Password::empty, Password::from);
     let mut file = BufReader::new(source);
@@ -327,6 +354,10 @@ fn seven_zip_one(
     let stride = std::mem::size_of::<sevenz_rust2::ArchiveEntry>();
     let mut outcome: Option<Result<Written, ArchiveError>> = None;
     let result = reader.for_each_entries_with_decision(|entry, data| {
+        // The files before it in a solid block can take a while to decode.
+        if opts.cancel.load(std::sync::atomic::Ordering::Relaxed) {
+            return Ok(EntryDecision::Stop);
+        }
         let at = (std::ptr::from_ref(entry) as usize).wrapping_sub(files) / stride;
         if at != index {
             // Blocks other than the file's are skipped undecoded; earlier files in its own block
@@ -342,9 +373,10 @@ fn seven_zip_one(
         Ok(EntryDecision::Stop)
     });
     match outcome {
-        Some(Ok(Written::Done)) => Ok(path),
+        Some(Ok(Written::Done)) => Ok(Some(path)),
         Some(Ok(Written::Exists)) => Err(ArchiveError::Exists { path }),
-        Some(Ok(Written::Cancelled)) => Err(no_such_entry(dest)),
+        Some(Ok(Written::Cancelled)) => Ok(None),
+        None if opts.cancel.load(std::sync::atomic::Ordering::Relaxed) => Ok(None),
         // Data that doesn't decode in an encrypted archive is most likely a wrong password.
         Some(Err(ArchiveError::Read { .. })) if encrypted => Err(ArchiveError::WrongPassword),
         Some(Err(e)) => Err(e),
@@ -463,7 +495,7 @@ pub fn sweep(root: &Path, settled: std::time::Duration) {
 
 /// Removes `dir` and what is in it as far as it can, read-only files included (the files opened
 /// from a viewer are read-only).
-fn remove_tree(dir: &Path) {
+pub fn remove_tree(dir: &Path) {
     if fs::remove_dir_all(dir).is_ok() || !dir.exists() {
         return;
     }
