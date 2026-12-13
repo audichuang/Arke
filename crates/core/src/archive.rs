@@ -1494,11 +1494,12 @@ fn extract_zip(
                 reason = "the number names the methods the crate has no constant for"
             )]
             let method = entry.compression().to_u16();
+            let dir = browse::names_a_folder(entry.name_raw(), Some(opts.decode_legacy));
             ZipEntryInfo {
-                encrypted: entry.encrypted() && !entry.is_dir(),
+                encrypted: entry.encrypted() && !dir,
                 method,
                 rel: places.relative(entry.name_raw(), opts.decode_legacy),
-                dir: entry.is_dir(),
+                dir,
             }
         })
         .collect();
@@ -1561,7 +1562,7 @@ fn extract_zip_entry<R: Read + io::Seek>(
         return Ok(ZipOutcome::Unsafe);
     }
     let target = dest.join(rel);
-    if entry.is_dir() {
+    if info.dir {
         fs::create_dir_all(&target).map_err(|source| ArchiveError::Create {
             path: target.clone(),
             source,
