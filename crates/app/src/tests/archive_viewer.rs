@@ -517,3 +517,35 @@ fn enter_on_close_closes_instead_of_opening_the_file(cx: &mut TestAppContext) {
     });
     assert!(shell.opened.lock().is_empty(), "nothing opened");
 }
+
+/// Tab comes back round to the list, and Enter there opens the file under the cursor again.
+#[gpui::test]
+fn tab_comes_back_to_the_list(cx: &mut TestAppContext) {
+    let _root = Root::new();
+    let (sandbox, _guard) = sandbox("plain.zip");
+    let shell = Arc::new(FakeShell::default());
+    let (_view, cx) = open(cx, &sandbox, "plain.zip", &shell);
+    double_click(cx, "plain.zip");
+    let mut vcx = the_viewer(cx);
+    wait(&mut vcx, "the listing", |vcx| !rows(vcx).is_empty());
+    vcx.simulate_keystrokes("down tab");
+    let mut back = false;
+    for _ in 0..12 {
+        vcx.simulate_keystrokes("tab");
+        if Screen::read(&mut vcx)
+            .focused()
+            .is_some_and(|n| n.role() == "Dialog" && n.label() == "plain.zip")
+        {
+            back = true;
+            break;
+        }
+    }
+    assert!(back, "Tab never came back to the list");
+    vcx.simulate_keystrokes("enter");
+    super::dialog_keys::release(&mut vcx, "enter");
+    wait(&mut vcx, "b.txt to open", |_| {
+        !shell.opened.lock().is_empty()
+    });
+    let opened = shell.opened.lock();
+    assert_eq!(opened[0].file_name().unwrap(), "b.txt");
+}
