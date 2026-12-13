@@ -442,7 +442,23 @@ fn tab_reaches_every_button_of_the_viewer(cx: &mut TestAppContext) {
             "{want} not in {reached:?}"
         );
     }
-    // Unlocked, the bar goes and Tab still reaches Extract all.
+    // Back to the field (Tab went on past it), then unlocked: the bar goes and Tab still
+    // reaches Extract all.
+    for _ in 0..12 {
+        if Screen::read(&mut vcx)
+            .focus_holder()
+            .is_some_and(|n| n.role() == "TextInput")
+        {
+            break;
+        }
+        vcx.simulate_keystrokes("tab");
+    }
+    assert!(
+        Screen::read(&mut vcx)
+            .focus_holder()
+            .is_some_and(|n| n.role() == "TextInput"),
+        "Tab never came back to the password field"
+    );
     vcx.simulate_input("secret");
     vcx.simulate_keystrokes("enter");
     // The password is checked on another thread; Extract all is off until it is taken.
