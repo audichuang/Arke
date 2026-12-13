@@ -77,6 +77,31 @@ pub(crate) fn init(cx: &mut App) {
     }
 }
 
+/// The viewers' folder under %TEMP%. Files opened from it are kept out of the Shell's recent
+/// documents (`platform/windows.rs`, `in_arke_temp`): they go when the viewer closes.
+pub(crate) const SCRATCH_DIR: &str = "Arke archive view";
+
+/// The archive's size and time of change, to tell that it was replaced while shown.
+type Stamp = Option<(u64, std::time::SystemTime)>;
+
+fn stamp(archive: &Path) -> Stamp {
+    let meta = std::fs::metadata(archive).ok()?;
+    Some((meta.len(), meta.modified().ok()?))
+}
+
+/// What became of a file being opened.
+enum Opened {
+    Done,
+    /// The window closed first: nothing was opened and nothing is left.
+    Dropped,
+    /// The archive changed on disk since it was listed.
+    Changed,
+    Failed {
+        wrong_password: bool,
+        message: String,
+    },
+}
+
 /// Where the viewers' scratch folders go.
 #[cfg(not(test))]
 #[expect(
@@ -84,7 +109,7 @@ pub(crate) fn init(cx: &mut App) {
     reason = "the test build's has none until a test sets one"
 )]
 fn scratch_root() -> Option<PathBuf> {
-    Some(std::env::temp_dir().join("Arke archive view"))
+    Some(std::env::temp_dir().join(SCRATCH_DIR))
 }
 
 /// Tests never touch the real %TEMP% folder: one that opens viewers points this at its own.
@@ -266,6 +291,10 @@ pub(crate) struct ArchiveViewer {
     rules_found: Option<String>,
     /// Where opened files go; made with the first listing, removed when this is dropped.
     scratch: Option<Scratch>,
+    /// The archive as it was listed.
+    listed: Stamp,
+    /// Set when the window goes: a file still being extracted stops, and isn't opened.
+    closed: Arc<std::sync::atomic::AtomicBool>,
     /// Asked for where there was no window at hand; done at the next frame.
     focus_password: bool,
     focus_list: bool,
@@ -300,6 +329,8 @@ impl ArchiveViewer {
             status: None,
             rules_found: None,
             scratch: None,
+            listed: None,
+            closed: Arc::default(),
             focus_password: false,
             focus_list: false,
             close_requested: false,
@@ -314,14 +345,16 @@ impl ArchiveViewer {
         let (archive, kind) = (self.archive.clone(), self.kind);
         let shell = Arc::clone(&self.services.shell);
         let (tx, rx) = flume::bounded(1);
+        let make_scratch = self.scratch.is_none();
         spawn_thread("archive-view-load", move || {
             let decode = |bytes: &[u8]| shell.decode_ansi(bytes);
             // Arke may run for weeks: what earlier viewers left (a file still open when one
             // closed) goes now rather than at the next start.
-            let scratch = scratch_root().and_then(|root| {
+            let scratch = scratch_root().filter(|_| make_scratch).and_then(|root| {
                 browse::sweep(&root, SETTLED);
                 Scratch::new(&root).ok()
             });
+            let listed = stamp(&archive);
             let mut listing = browse::contents(&archive, kind, None, &decode);
             let needs = matches!(listing, Err(ArchiveError::Encrypted))
                 || listing.as_ref().is_ok_and(|c| c.encrypted);
@@ -333,14 +366,17 @@ impl ArchiveViewer {
             if let (Err(ArchiveError::Encrypted), Some(found)) = (&listing, &hit.found) {
                 listing = browse::contents(&archive, kind, Some(&found.password), &decode);
             }
-            let _ = tx.send((listing, hit, scratch));
+            let _ = tx.send((listing, hit, scratch, listed));
         });
         cx.spawn(async move |this, cx| {
-            let Ok((listing, hit, scratch)) = rx.recv_async().await else {
+            let Ok((listing, hit, scratch, listed)) = rx.recv_async().await else {
                 return;
             };
             let _ = this.update(cx, |this, cx| {
-                this.scratch = scratch;
+                if scratch.is_some() {
+                    this.scratch = scratch;
+                }
+                this.listed = listed;
                 this.loaded(listing, hit, cx);
             });
         })
@@ -516,15 +552,48 @@ impl ArchiveViewer {
         let dest = scratch.next_slot();
         let (archive, kind, password) = (self.archive.clone(), self.kind, self.password.clone());
         let shell = Arc::clone(&self.services.shell);
+        let (closed, listed) = (Arc::clone(&self.closed), self.listed);
         self.status = Some(Status::Opening(child.name));
         cx.notify();
         let (tx, rx) = flume::bounded(1);
         spawn_thread("archive-view-open", move || {
             let decode = |bytes: &[u8]| shell.decode_ansi(bytes);
-            let result =
-                browse::extract_one(&archive, kind, index, password.as_deref(), &dest, &decode)
-                    .map_err(|e| (matches!(e, ArchiveError::WrongPassword), e.to_string()))
-                    .and_then(|path| shell.open(&path, None).map_err(|e| (false, e.to_string())));
+            // Opened by its place in the listing: a replaced archive could have another file there.
+            let result = if stamp(&archive) == listed {
+                match browse::extract_one(
+                    &archive,
+                    kind,
+                    index,
+                    password.as_deref(),
+                    &dest,
+                    &closed,
+                    &decode,
+                ) {
+                    Ok(Some(path)) if !closed.load(std::sync::atomic::Ordering::Relaxed) => {
+                        match shell.open(&path, None) {
+                            Ok(()) => Opened::Done,
+                            Err(e) => Opened::Failed {
+                                wrong_password: false,
+                                message: e.to_string(),
+                            },
+                        }
+                    }
+                    // The window closed while it was written: its scratch folder may be made
+                    // again by the write, after the window removed it.
+                    Ok(_) => {
+                        if let Some(dir) = dest.parent() {
+                            browse::remove_tree(dir);
+                        }
+                        Opened::Dropped
+                    }
+                    Err(e) => Opened::Failed {
+                        wrong_password: matches!(e, ArchiveError::WrongPassword),
+                        message: e.to_string(),
+                    },
+                }
+            } else {
+                Opened::Changed
+            };
             let _ = tx.send(result);
         });
         cx.spawn(async move |this, cx| {
@@ -533,11 +602,15 @@ impl ArchiveViewer {
             };
             let _ = this.update(cx, |this, cx| {
                 match result {
-                    Ok(()) => this.status = None,
-                    Err((wrong, message)) => {
+                    Opened::Done | Opened::Dropped => this.status = None,
+                    Opened::Changed => this.reload(cx),
+                    Opened::Failed {
+                        wrong_password,
+                        message,
+                    } => {
                         this.status = Some(Status::Error(message));
                         // A password that passed the quick check but not the data: asked again.
-                        if wrong {
+                        if wrong_password {
                             this.password = None;
                             this.ask_password(arke_core::archive_rules::RuleHit::default(), cx);
                             if let Some(ask) = &mut this.ask {
@@ -550,6 +623,21 @@ impl ArchiveViewer {
             });
         })
         .detach();
+    }
+
+    /// Reads the archive again after it changed on disk, and says so; what it knew of the old one
+    /// (the password, the folder shown) goes.
+    fn reload(&mut self, cx: &mut Context<Self>) {
+        self.load = Load::Loading;
+        self.rows.clear();
+        self.cursor = None;
+        self.folder.clear();
+        self.password = None;
+        self.ask = None;
+        self.rules_found = None;
+        self.status = Some(Status::Error(t!("archive_viewer.changed").into_owned()));
+        self.start_loading(cx);
+        cx.notify();
     }
 
     fn up(&mut self, cx: &mut Context<Self>) {
@@ -616,6 +704,14 @@ impl ArchiveViewer {
             ));
             cx.notify();
         }
+    }
+}
+
+impl Drop for ArchiveViewer {
+    fn drop(&mut self) {
+        // Before `scratch` goes with the fields.
+        self.closed
+            .store(true, std::sync::atomic::Ordering::Relaxed);
     }
 }
 
