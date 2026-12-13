@@ -645,7 +645,6 @@ fn an_archive_of_seventy_thousand_files_lists_quickly() {
     let top = children(&listed.items, "");
     let folder = children(&listed.items, "d007");
     let browsing = started.elapsed();
-    eprintln!("70,001 entries: listed in {listing:?}, two folders in {browsing:?}");
     assert_eq!(listed.items.len(), 70_001);
     assert_eq!(top.len(), 201);
     assert_eq!(folder.len(), 350);
