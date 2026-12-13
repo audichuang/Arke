@@ -741,6 +741,17 @@ fn doubled_slashes_still_show_what_a_folder_holds() {
     )
     .unwrap();
     assert_eq!(fs::read(&out).unwrap(), b"inv");
+    // Opened, it keeps the name it is listed under, extension and all.
+    let out = extract_one(
+        &path,
+        ArchiveKind::Zip,
+        1,
+        None,
+        &dir.path().join("2"),
+        &plain,
+    )
+    .unwrap();
+    assert_eq!(out.file_name().unwrap(), "top.txt");
 }
 
 /// A file an app holds stays when its viewer closes; the viewer's other files go anyway.
