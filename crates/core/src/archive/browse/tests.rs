@@ -578,17 +578,63 @@ fn a_big5_name_holding_a_backslash_byte_stays_one_file() {
         names(&children(&contents.items, "")),
         [("許", false), ("許功蓋.txt", false)]
     );
-    let out = extract_one(
+    for (index, name, data) in [(0, "許", &b"one"[..]), (1, "許功蓋.txt", b"three")] {
+        let dest = dir.path().join(format!("slot{index}"));
+        let out = extract_one(&path, ArchiveKind::Zip, index, None, &dest, &big5).unwrap();
+        assert_eq!(out.file_name().unwrap(), name);
+        assert_eq!(fs::read(&out).unwrap(), data);
+    }
+    // Extract all reads them the same way: 許 is a file there too, not an empty folder.
+    let all = dir.path().join("all");
+    let cancel = AtomicBool::new(false);
+    let opts = ExtractOptions {
+        cancel: &cancel,
+        progress: &|_| {},
+        decode_legacy: &big5,
+        local_time: &|_| None,
+        password: None,
+        workers: 1,
+    };
+    crate::archive::extract(&path, &all, ArchiveKind::Zip, &opts).unwrap();
+    assert_eq!(fs::read(all.join("許")).unwrap(), b"one");
+    assert_eq!(fs::read(all.join("許功蓋.txt")).unwrap(), b"three");
+}
+
+/// A protected zip whose only file has such a name still has its password checked: a wrong one
+/// is turned down (the zip crate's own check would skip the entry as a folder).
+#[test]
+fn the_password_of_a_big5_named_protected_file_is_checked() {
+    let dir = temp();
+    let path = dir.path().join("big5-aes.zip");
+    let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());
+    let options = zip::write::SimpleFileOptions::default()
+        .with_aes_encryption(zip::AesMode::Aes256, "secret");
+    // Two ASCII bytes, swapped below for Big5 許 (B3 5C) where the name is stored.
+    zip.start_file("QQ", options).unwrap();
+    zip.write_all(b"one").unwrap();
+    zip.finish().unwrap();
+    let bytes = fs::read(&path).unwrap();
+    let mut patched = Vec::with_capacity(bytes.len());
+    let mut rest = &bytes[..];
+    while let Some(at) = rest.windows(2).position(|w| w == b"QQ") {
+        patched.extend_from_slice(&rest[..at]);
+        patched.extend_from_slice(b"\xB3\x5C");
+        rest = &rest[at + 2..];
+    }
+    patched.extend_from_slice(rest);
+    fs::write(&path, patched).unwrap();
+    let listed = contents(&path, ArchiveKind::Zip, None, &big5).unwrap();
+    assert!(listed.encrypted);
+    assert!(!crate::archive::password_opens(
         &path,
         ArchiveKind::Zip,
-        1,
-        None,
-        &dir.path().join("1"),
-        &big5,
-    )
-    .unwrap();
-    assert_eq!(out.file_name().unwrap(), "許功蓋.txt");
-    assert_eq!(fs::read(&out).unwrap(), b"three");
+        "wrong"
+    ));
+    assert!(crate::archive::password_opens(
+        &path,
+        ArchiveKind::Zip,
+        "secret"
+    ));
 }
 
 /// Names that point out of the folder or that Windows keeps for devices still come out inside

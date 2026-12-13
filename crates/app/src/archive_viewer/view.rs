@@ -50,7 +50,13 @@ impl Render for ArchiveViewer {
             .key_context(CONTEXT)
             .track_focus(&self.focus)
             .on_action(cx.listener(|_, _: &ViewerClose, window, _| window.remove_window()))
-            .on_action(cx.listener(|this, _: &ViewerOpen, _, cx| {
+            .on_action(cx.listener(|this, _: &ViewerOpen, window, cx| {
+                // Enter on a button presses it (GPUI presses a focused control on the key's
+                // release, which a bound action would swallow).
+                if !this.focus.is_focused(window) {
+                    cx.propagate();
+                    return;
+                }
                 if let Some(ix) = this.cursor {
                     this.open_row(ix, cx);
                 }
@@ -147,7 +153,10 @@ impl ArchiveViewer {
                     .id("archive-viewer-location")
                     .flex_1()
                     .min_w_0()
-                    .truncate()
+                    // Deep down, the folder shown is the end of the path: cut the start instead.
+                    .overflow_hidden()
+                    .whitespace_nowrap()
+                    .text_ellipsis_start()
                     .child(title),
             )
             .into_any_element()

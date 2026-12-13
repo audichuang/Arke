@@ -49,7 +49,7 @@ fn zip_opens(source: Source, password: &str) -> bool {
         let Ok(entry) = zip.by_index_data(i) else {
             return false;
         };
-        if !entry.encrypted() || entry.is_dir() {
+        if !entry.encrypted() || super::browse::names_a_folder(entry.name_raw(), None) {
             continue;
         }
         let size = entry.size();

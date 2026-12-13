@@ -483,3 +483,37 @@ fn a_file_that_only_looks_like_a_zip_says_so(cx: &mut TestAppContext) {
     });
     assert!(shell.opened.lock().is_empty());
 }
+
+/// Enter on a button presses it: Tab to Close and Enter closes the window, nothing is opened.
+#[gpui::test]
+fn enter_on_close_closes_instead_of_opening_the_file(cx: &mut TestAppContext) {
+    let root = Root::new();
+    let (sandbox, _guard) = sandbox("plain.zip");
+    let shell = Arc::new(FakeShell::default());
+    let (_view, cx) = open(cx, &sandbox, "plain.zip", &shell);
+    double_click(cx, "plain.zip");
+    let mut vcx = the_viewer(cx);
+    wait(&mut vcx, "the listing", |vcx| !rows(vcx).is_empty());
+    // b.txt under the cursor, so a wrongly taken Enter would open it.
+    vcx.simulate_keystrokes("down");
+    let close = t!("archive_viewer.close").into_owned();
+    let mut on_close = false;
+    for _ in 0..12 {
+        vcx.simulate_keystrokes("tab");
+        if Screen::read(&mut vcx)
+            .focused()
+            .is_some_and(|n| n.label() == close)
+        {
+            on_close = true;
+            break;
+        }
+    }
+    assert!(on_close, "Tab never reached Close");
+    vcx.simulate_keystrokes("enter");
+    super::dialog_keys::release(&mut vcx, "enter");
+    wait(cx, "the viewer to close", |cx| viewers(cx).is_empty());
+    wait(cx, "its scratch folder to go", |_| {
+        root.folders().is_empty()
+    });
+    assert!(shell.opened.lock().is_empty(), "nothing opened");
+}
