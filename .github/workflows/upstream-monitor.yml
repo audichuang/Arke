@@ -1,0 +1,26 @@
+# Fork: opens an upstream-sync issue when Koimsurai/Arke publishes a release newer than the
+# fork's latest one (.github/fork/upstream-monitor.mjs). The schedule runs from the default branch,
+# feat/msg-subject.
+name: upstream monitor
+
+on:
+  schedule:
+    - cron: "0 9 * * 1,4"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: check upstream releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/fork/upstream-monitor.mjs --apply

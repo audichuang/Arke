@@ -5,6 +5,7 @@ Personal fork of Arke (`audichuang/Arke`, remote `origin`; upstream `Koimsurai/A
 ## Red lines
 
 - Never push or GitHub-"Sync" the fork's `main`: it mirrors upstream. The fork's work lives on `feat/msg-subject`, which is the fork's default branch, so upstream's workflows that run on a schedule, on issues, comments or pull requests run on the fork from it, none of them guarded by repository. These are disabled on the fork (`gh workflow disable`): ci, close stale issues, comment guard, pull requests, release cache, release notice, top-requests, issue-labels and virustotal. When a rebase brings a new upstream workflow with such a trigger, disable it after the push that registers it.
+- The fork's own `upstream monitor` workflow (`.github/fork/upstream-monitor.mjs`) opens an `upstream-sync` issue when upstream publishes a release (not an rc) newer than the one the latest `v<version>-fork.<N>` tag is built on. It runs on Monday and Thursday from the default branch.
 - Upstream's `release.yml` is disabled on the fork (`gh workflow disable`) because it also fires on `v*` tags. If a rebase brings a new upstream workflow that triggers on tags or `feat/**`, disable it too. Don't edit upstream workflows: that would conflict.
 - Push tags one at a time (`git push origin <tag>`), never `--tags`. SemVer ranks upstream's `v0.12.1` above `v0.12.1-fork.N`, so an upstream tag on the fork makes the updater chase a release that doesn't exist.
 - Real mail used for local checks stays out of the repo, out of test names and out of CI logs: the fork is public.
