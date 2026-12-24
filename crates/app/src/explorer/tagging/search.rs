@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::content::{ContentMatcher, worth_reading};
+use arke_core::content::ContentMatcher;
 use arke_core::filter::{NameHits, filter_by_query};
 use arke_core::index_query::Query;
 use arke_core::search::MAX_HITS;
@@ -133,7 +133,7 @@ impl Looking {
             .paths
             .iter()
             .partition(|path| arke_core::fs::is_network_path(path));
-        let reader = self.query.content_needle().and_then(ContentMatcher::new);
+        let reader = ContentMatcher::for_query(&self.query);
         let mut found: Vec<(&Path, Entry, Option<Arc<str>>)> = Vec::new();
         let mut silent: HashSet<Option<&std::ffi::OsStr>> = HashSet::new();
         let mut told = Instant::now();
@@ -152,10 +152,12 @@ impl Looking {
                         Some(reader) => {
                             let alone = std::slice::from_ref(&entry);
                             let named = find(alone, &self.query, None, true);
-                            if named.entries.is_empty() || !worth_reading(&entry) {
+                            if named.entries.is_empty() || !reader.wants(&entry) {
                                 continue;
                             }
-                            let Some(line) = reader.find_in(&*self.fs, path, &self.cancel) else {
+                            let Some(line) =
+                                reader.find_in_entry(&*self.fs, path, &entry, &self.cancel)
+                            else {
                                 continue;
                             };
                             Some(Arc::from(line))

@@ -608,12 +608,20 @@ fn an_archive_opens_as_its_type_does(cx: &mut TestAppContext) {
 fn the_setting_goes_into_every_archive(cx: &mut TestAppContext) {
     let world = World::new();
     let (_ws, view, cx) = world.window(cx, r"C:\t");
+    // Fork: the archive viewer takes a zip or 7z first unless set to hand it on (`archive_open`).
+    super::favorites::change(cx, |st| {
+        st.archive_open = crate::archive_viewer::ArchiveOpen::Windows;
+    });
     let opened = || world.shell.opened.lock().clone();
     click_drawn(cx, "name:pack.7z");
     cx.simulate_keystrokes("enter");
     wait_shell_in(cx, "its program has it", || opened().len() == 1);
 
-    super::favorites::change(cx, |st| st.archives_as_folders = true);
+    // Fork: this setting goes before the viewer too.
+    super::favorites::change(cx, |st| {
+        st.archives_as_folders = true;
+        st.archive_open = crate::archive_viewer::ArchiveOpen::Browse;
+    });
     cx.run_until_parked();
     cx.simulate_keystrokes("enter");
     wait_until(cx, &view, "into it", loaded(ROOTS[1]));
