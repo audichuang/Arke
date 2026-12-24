@@ -107,7 +107,7 @@ impl Col {
     /// The columns only a zip has, after the others.
     pub(crate) const OF_ZIP: [Self; 2] = [Self::Packed, Self::Ratio];
 
-    pub(crate) const ALL: [Self; 14] = [
+    pub(crate) const ALL: [Self; 15] = [
         Self::Name,
         Self::Modified,
         Self::Created,
@@ -127,7 +127,7 @@ impl Col {
 
     /// The columns after Name in their default order. Size comes last, where it has always been;
     /// the newer ones sit between Type and Size.
-    pub(crate) const MOVABLE: [Self; 10] = [
+    pub(crate) const MOVABLE: [Self; 11] = [
         Self::Modified,
         Self::Created,
         Self::Type,
