@@ -205,7 +205,8 @@ fn a_protected_archive_asks_for_permission_then_the_password(cx: &mut TestAppCon
             .is_some()
     };
     over(&view, cx, "stopped for the password");
-    assert!(dialog(cx));
+    // Fork: the archive password rules are tried in the background before the dialog.
+    wait_screen(cx, "the password dialog", dialog);
     assert!(test.elevated().is_empty());
     cx.simulate_input("secret");
     cx.simulate_keystrokes("enter");
