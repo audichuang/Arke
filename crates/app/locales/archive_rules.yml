@@ -17,6 +17,8 @@ archive_rules.found:
   it: "La regola “%{rule}” ha trovato questa password, che apre l’archivio."
   pl: "Reguła „%{rule}” znalazła to hasło i otwiera ono archiwum."
   uk: "Правило «%{rule}» знайшло цей пароль, і він відкриває архів."
+  sk: "Toto heslo našlo pravidlo „%{rule}“ a archív sa ním otvorí."
+  cs: "Toto heslo našlo pravidlo „%{rule}“ a archiv se jím otevře."
 archive_rules.none_opened:
   en: "None of the %{count} passwords from your rules opens it."
   zh-TW: 依規則算出的 %{count} 個密碼都打不開。
@@ -33,6 +35,8 @@ archive_rules.none_opened:
   it: "Nessuna delle %{count} password delle tue regole lo apre."
   pl: "Żadne z %{count} haseł z Twoich reguł go nie otwiera."
   uk: "Жоден із %{count} паролів за вашими правилами його не відкриває."
+  sk: "Žiadne z hesiel podľa vašich pravidiel (%{count}) ho neotvorí."
+  cs: "Žádné z hesel podle vašich pravidel (%{count}) ho neotevře."
 archive_rules.opened:
   en: "Opened in your text editor. Save, then extract again to use the rules."
   zh-TW: 已用文字編輯器開啟。存檔後重新解壓縮，就會套用規則。
@@ -49,6 +53,8 @@ archive_rules.opened:
   it: "Aperto nell’editor di testo. Salva, poi estrai di nuovo per usare le regole."
   pl: "Otwarto w edytorze tekstu. Zapisz, a potem wypakuj ponownie, aby użyć reguł."
   uk: "Відкрито в текстовому редакторі. Збережіть і видобудьте знову, щоб застосувати правила."
+  sk: "Otvorené v textovom editore. Uložte a potom rozbaľte znova, aby sa pravidlá použili."
+  cs: "Otevřeno v textovém editoru. Uložte a pak rozbalte znovu, aby se pravidla použila."
 archive_rules.edit:
   en: "Password rules…"
   zh-TW: 密碼規則…
@@ -65,6 +71,8 @@ archive_rules.edit:
   it: "Regole delle password…"
   pl: "Reguły haseł…"
   uk: "Правила паролів…"
+  sk: "Pravidlá hesiel…"
+  cs: "Pravidla hesel…"
 archive_rules.settings_group:
   en: "Archives"
   zh-TW: 壓縮檔
@@ -81,6 +89,8 @@ archive_rules.settings_group:
   it: "Archivi"
   pl: "Archiwa"
   uk: "Архіви"
+  sk: "Archívy"
+  cs: "Archivy"
 archive_rules.settings_title:
   en: "Archive password rules"
   zh-TW: 壓縮檔密碼規則
@@ -97,6 +107,8 @@ archive_rules.settings_title:
   it: "Regole delle password degli archivi"
   pl: "Reguły haseł archiwów"
   uk: "Правила паролів для архівів"
+  sk: "Pravidlá hesiel archívov"
+  cs: "Pravidla hesel archivů"
 archive_rules.settings_desc:
   en: "When a zip or 7z asks for a password, passwords worked out from its file name are tried first."
   zh-TW: 解壓縮有密碼的 zip 或 7z 時，先試依檔名算出的密碼。
@@ -113,6 +125,8 @@ archive_rules.settings_desc:
   it: "Quando uno zip o un 7z chiede una password, si provano prima quelle ricavate dal nome del file."
   pl: "Gdy zip lub 7z prosi o hasło, najpierw są próbowane hasła wywiedzione z nazwy pliku."
   uk: "Коли zip або 7z просить пароль, спершу пробуються паролі, виведені з назви файлу."
+  sk: "Keď zip alebo 7z žiada heslo, najprv sa vyskúšajú heslá odvodené z názvu súboru."
+  cs: "Když zip nebo 7z žádá heslo, nejprve se vyzkoušejí hesla odvozená z názvu souboru."
 archive_rules.settings_edit:
   en: "Edit rules…"
   zh-TW: 編輯規則…
@@ -129,3 +143,5 @@ archive_rules.settings_edit:
   it: "Modifica regole…"
   pl: "Edytuj reguły…"
   uk: "Змінити правила…"
+  sk: "Upraviť pravidlá…"
+  cs: "Upravit pravidla…"

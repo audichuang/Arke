@@ -594,6 +594,7 @@ fn a_big5_name_holding_a_backslash_byte_stays_one_file() {
         local_time: &|_| None,
         password: None,
         workers: 1,
+        taken: None,
     };
     crate::archive::extract(&path, &all, ArchiveKind::Zip, &opts).unwrap();
     assert_eq!(fs::read(all.join("許")).unwrap(), b"one");
