@@ -137,6 +137,10 @@ impl Explorer {
         else {
             return false;
         };
+        // Upstream's "Open archives as folders" is off unless the user asked for it: it goes first.
+        if crate::prefs::archives_as_folders() {
+            return false;
+        }
         let how = crate::settings::SettingsStore::global(cx)
             .read(cx)
             .settings

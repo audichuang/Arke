@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::content::{ContentReader, Outcome, worth_reading};
+use arke_core::content::{ContentReader, Outcome};
 use arke_core::filter::{NameHits, filter_by_query};
 use arke_core::index_query::Query;
 use arke_core::search::MAX_HITS;
@@ -139,7 +139,7 @@ impl Looking {
             .paths
             .iter()
             .partition(|path| arke_core::fs::is_network_path(path));
-        let reader = self.query.content_needle().and_then(ContentReader::new);
+        let reader = ContentReader::for_query(&self.query);
         let unread = || reader.as_ref().map_or(0, ContentReader::unread);
         let mut found: Vec<(&Path, Entry, Option<Arc<str>>)> = Vec::new();
         let mut silent: HashSet<Option<&std::ffi::OsStr>> = HashSet::new();
@@ -160,12 +160,12 @@ impl Looking {
                     Some(reader) => {
                         let alone = std::slice::from_ref(&entry);
                         let named = find(alone, &self.query, None, true);
-                        if named.entries.is_empty() || !worth_reading(&entry) {
+                        if named.entries.is_empty() || !reader.wants(&entry) {
                             continue;
                         }
-                        let (at, size) = (PathBuf::clone(path), entry.size);
+                        let (at, listed) = (PathBuf::clone(path), (entry.modified, entry.size));
                         let file = (path.as_path(), entry);
-                        let outcome = reader.read(&*self.fs, at, size, file, &self.cancel);
+                        let outcome = reader.read_listed(&*self.fs, at, listed, file, &self.cancel);
                         let Outcome::Match((path, entry), line) = outcome else {
                             continue;
                         };

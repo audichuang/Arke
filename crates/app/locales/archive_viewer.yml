@@ -17,6 +17,8 @@ archive_viewer.up:
   it: "Su"
   pl: "W górę"
   uk: "Вгору"
+  sk: "Nahor"
+  cs: "Nahoru"
 archive_viewer.password_intro:
   en: "This archive is protected. Enter its password to open its files."
   zh-TW: "這個壓縮檔有密碼保護，輸入密碼才能開啟裡面的檔案。"
@@ -33,6 +35,8 @@ archive_viewer.password_intro:
   it: "Questo archivio è protetto. Inserisci la password per aprirne i file."
   pl: "To archiwum jest chronione. Wpisz hasło, aby otworzyć jego pliki."
   uk: "Цей архів захищено. Введіть пароль, щоб відкривати його файли."
+  sk: "Tento archív je chránený. Zadajte heslo, aby sa dali otvoriť jeho súbory."
+  cs: "Tento archiv je chráněný. Zadejte heslo, aby šly otevřít jeho soubory."
 archive_viewer.password_ok:
   en: "Unlock"
   zh-TW: "解鎖"
@@ -49,6 +53,8 @@ archive_viewer.password_ok:
   it: "Sblocca"
   pl: "Odblokuj"
   uk: "Розблокувати"
+  sk: "Odomknúť"
+  cs: "Odemknout"
 archive_viewer.password_first:
   en: "Enter the password first."
   zh-TW: "請先輸入密碼。"
@@ -65,6 +71,8 @@ archive_viewer.password_first:
   it: "Inserisci prima la password."
   pl: "Najpierw wpisz hasło."
   uk: "Спершу введіть пароль."
+  sk: "Najprv zadajte heslo."
+  cs: "Nejprve zadejte heslo."
 archive_viewer.no_scratch:
   en: "Arke cannot make a temporary folder to open files in."
   zh-TW: "Arke 無法建立開啟檔案用的暫存資料夾。"
@@ -81,6 +89,8 @@ archive_viewer.no_scratch:
   it: "Arke non riesce a creare una cartella temporanea in cui aprire i file."
   pl: "Arke nie może utworzyć folderu tymczasowego do otwierania plików."
   uk: "Arke не може створити тимчасову теку для відкриття файлів."
+  sk: "Arke nemôže vytvoriť dočasný priečinok na otváranie súborov."
+  cs: "Arke nemůže vytvořit dočasnou složku pro otevírání souborů."
 archive_viewer.extract_elsewhere:
   en: "To extract everything, go to %{folder} in Arke first."
   zh-TW: "要全部解壓縮，請先在 Arke 開到 %{folder}。"
@@ -97,6 +107,8 @@ archive_viewer.extract_elsewhere:
   it: "Per estrarre tutto, apri prima %{folder} in Arke."
   pl: "Aby wypakować wszystko, najpierw otwórz %{folder} w Arke."
   uk: "Щоб видобути все, спершу відкрийте %{folder} в Arke."
+  sk: "Ak chcete rozbaliť všetko, najprv v Arke otvorte %{folder}."
+  cs: "Chcete-li rozbalit vše, nejprve v Arke otevřete %{folder}."
 archive_viewer.loading:
   en: "Reading the archive…"
   zh-TW: "正在讀取壓縮檔…"
@@ -113,6 +125,8 @@ archive_viewer.loading:
   it: "Lettura dell’archivio…"
   pl: "Odczytywanie archiwum…"
   uk: "Читання архіву…"
+  sk: "Archív sa načítava…"
+  cs: "Archiv se načítá…"
 archive_viewer.locked:
   en: "Even the file names are protected. Enter the password to see them."
   zh-TW: "連檔名都有加密，輸入密碼後才看得到。"
@@ -129,6 +143,8 @@ archive_viewer.locked:
   it: "Anche i nomi dei file sono protetti. Inserisci la password per vederli."
   pl: "Nawet nazwy plików są chronione. Wpisz hasło, aby je zobaczyć."
   uk: "Навіть назви файлів захищено. Введіть пароль, щоб їх побачити."
+  sk: "Chránené sú aj názvy súborov. Zobrazia sa po zadaní hesla."
+  cs: "Chráněné jsou i názvy souborů. Zobrazí se po zadání hesla."
 archive_viewer.empty:
   en: "This folder is empty."
   zh-TW: "這個資料夾是空的。"
@@ -145,6 +161,8 @@ archive_viewer.empty:
   it: "Questa cartella è vuota."
   pl: "Ten folder jest pusty."
   uk: "Ця тека порожня."
+  sk: "Tento priečinok je prázdny."
+  cs: "Tato složka je prázdná."
 archive_viewer.opening:
   en: "Opening %{name}…"
   zh-TW: "正在開啟 %{name}…"
@@ -161,6 +179,8 @@ archive_viewer.opening:
   it: "Apertura di %{name}…"
   pl: "Otwieranie %{name}…"
   uk: "Відкриття %{name}…"
+  sk: "Otvára sa %{name}…"
+  cs: "Otevírá se %{name}…"
 archive_viewer.totals_one:
   en: "1 file, %{size}"
   zh-TW: "%{count} 個檔案，%{size}"
@@ -177,6 +197,8 @@ archive_viewer.totals_one:
   it: "1 file, %{size}"
   pl: "1 plik, %{size}"
   uk: "1 файл, %{size}"
+  sk: "1 súbor, %{size}"
+  cs: "1 soubor, %{size}"
 archive_viewer.totals_other:
   en: "%{count} files, %{size}"
   zh-TW: "%{count} 個檔案，%{size}"
@@ -193,6 +215,8 @@ archive_viewer.totals_other:
   it: "%{count} file, %{size}"
   pl: "Pliki: %{count}, %{size}"
   uk: "Файлів: %{count}, %{size}"
+  sk: "Súbory: %{count}, %{size}"
+  cs: "Soubory: %{count}, %{size}"
 archive_viewer.extract_all:
   en: "Extract all"
   zh-TW: "全部解壓縮"
@@ -209,6 +233,8 @@ archive_viewer.extract_all:
   it: "Estrai tutto"
   pl: "Wypakuj wszystko"
   uk: "Видобути все"
+  sk: "Rozbaliť všetko"
+  cs: "Rozbalit vše"
 archive_viewer.close:
   en: "Close"
   zh-TW: "關閉"
@@ -225,6 +251,8 @@ archive_viewer.close:
   it: "Chiudi"
   pl: "Zamknij"
   uk: "Закрити"
+  sk: "Zavrieť"
+  cs: "Zavřít"
 archive_viewer.setting:
   en: "Opening a zip or 7z"
   zh-TW: "開啟 zip 或 7z 時"
@@ -241,6 +269,8 @@ archive_viewer.setting:
   it: "All’apertura di uno zip o 7z"
   pl: "Przy otwieraniu pliku zip lub 7z"
   uk: "Під час відкриття zip або 7z"
+  sk: "Pri otvorení súboru zip alebo 7z"
+  cs: "Při otevření souboru zip nebo 7z"
 archive_viewer.setting_desc:
   en: "What a double click in Arke does. Browsing opens files without extracting anything next to the archive."
   zh-TW: "在 Arke 裡雙擊時要做什麼。瀏覽可直接開啟裡面的檔案，不會在旁邊解出任何東西。"
@@ -257,6 +287,8 @@ archive_viewer.setting_desc:
   it: "Cosa fa un doppio clic in Arke. Sfogliare apre i file senza estrarre nulla accanto all’archivio."
   pl: "Co robi dwukrotne kliknięcie w Arke. Przeglądanie otwiera pliki bez wypakowywania czegokolwiek obok archiwum."
   uk: "Що робить подвійне клацання в Arke. Перегляд відкриває файли, нічого не видобуваючи поруч з архівом."
+  sk: "Čo urobí dvojité kliknutie v Arke. Prehliadanie otvára súbory bez toho, aby sa vedľa archívu niečo rozbalilo."
+  cs: "Co udělá dvojité kliknutí v Arke. Procházení otevírá soubory, aniž by se vedle archivu něco rozbalilo."
 archive_viewer.setting_browse:
   en: "Browse in Arke"
   zh-TW: "在 Arke 瀏覽"
@@ -273,6 +305,8 @@ archive_viewer.setting_browse:
   it: "Sfoglia in Arke"
   pl: "Przeglądaj w Arke"
   uk: "Переглядати в Arke"
+  sk: "Prehliadať v Arke"
+  cs: "Procházet v Arke"
 archive_viewer.setting_extract:
   en: "Extract next to it"
   zh-TW: "解壓縮到旁邊"
@@ -289,6 +323,8 @@ archive_viewer.setting_extract:
   it: "Estrai accanto"
   pl: "Wypakuj obok"
   uk: "Видобути поруч"
+  sk: "Rozbaliť vedľa neho"
+  cs: "Rozbalit vedle něj"
 archive_viewer.setting_windows:
   en: "Open with its app"
   zh-TW: "交給預設程式"
@@ -305,6 +341,8 @@ archive_viewer.setting_windows:
   it: "Apri con la sua app"
   pl: "Otwórz w powiązanej aplikacji"
   uk: "Відкрити пов’язаною програмою"
+  sk: "Otvoriť v jeho aplikácii"
+  cs: "Otevřít v jeho aplikaci"
 archive_viewer.changed:
   en: "The archive changed on disk, so it was read again."
   zh-TW: "壓縮檔在磁碟上被換掉了，已重新讀取。"
@@ -321,3 +359,5 @@ archive_viewer.changed:
   it: "L’archivio è cambiato sul disco, quindi è stato riletto."
   pl: "Archiwum zmieniło się na dysku, więc odczytano je ponownie."
   uk: "Архів змінився на диску, тож його прочитано знову."
+  sk: "Archív sa na disku zmenil, preto sa načítal znova."
+  cs: "Archiv se na disku změnil, proto byl načten znovu."

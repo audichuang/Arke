@@ -227,6 +227,7 @@ pub fn extract_one(
         local_time: &|_| None,
         password,
         workers: 1,
+        taken: None,
     };
     let source = open(archive, kind)?;
     let path = match kind {
