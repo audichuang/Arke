@@ -638,6 +638,31 @@ fn the_password_of_a_big5_named_protected_file_is_checked() {
     ));
 }
 
+/// A password packed in the system's code page (UTF-8 off Windows) is accepted by the check and
+/// opens the file, as extracting all does.
+#[test]
+fn a_password_in_the_code_page_opens_the_file() {
+    let dir = temp();
+    let path = dir.path().join("code-page.zip");
+    let packed = zip_password::forms("caf\u{e9}").pop().unwrap();
+    let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());
+    let options = zip::write::SimpleFileOptions::default()
+        .with_aes_encryption_bytes(zip::AesMode::Aes256, &packed);
+    zip.start_file("a.txt", options).unwrap();
+    zip.write_all(b"one").unwrap();
+    zip.finish().unwrap();
+    for (password, opens) in [("caf\u{e9}", true), ("cafe", false)] {
+        assert_eq!(
+            crate::archive::password_opens(&path, ArchiveKind::Zip, password),
+            opens
+        );
+    }
+    let dest = dir.path().join("slot");
+    let password = Some("caf\u{e9}");
+    let out = extract_one(&path, ArchiveKind::Zip, 0, password, &dest, &plain).unwrap();
+    assert_eq!(fs::read(&out).unwrap(), b"one");
+}
+
 /// Names that point out of the folder or that Windows keeps for devices still come out inside
 /// the slot they were given.
 #[test]
