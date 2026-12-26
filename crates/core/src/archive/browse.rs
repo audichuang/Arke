@@ -14,7 +14,7 @@ use sevenz_rust2::{Archive, ArchiveReader, EntryDecision, Password};
 
 use super::{
     ArchiveError, ArchiveKind, Dest, ExtractOptions, Source, Written, ZipEntryInfo, ZipOutcome,
-    display_name, extract_zip_entry, safe_relative_path, sevenz, write_new_file,
+    display_name, extract_zip_entry, safe_relative_path, sevenz, write_new_file, zip_password,
 };
 use super::mark::NO_MARK;
 
@@ -333,7 +333,7 @@ fn zip_one(
 ) -> Result<Option<PathBuf>, ArchiveError> {
     let mut zip = zip::ZipArchive::new(BufReader::new(source))
         .map_err(|source| ArchiveError::NotZip { source })?;
-    let info = {
+    let mut info = {
         let entry = zip
             .by_index_data(index)
             .map_err(|source| ArchiveError::CorruptZip { source })?;
@@ -348,14 +348,17 @@ fn zip_one(
         ZipEntryInfo {
             index,
             encrypted: entry.encrypted(),
+            password: None,
             method,
             rel: Some(leaf(entry.name_raw(), opts.decode_legacy)),
             dir: false,
             makes: false,
         }
     };
-    if info.encrypted && opts.password.is_none() {
-        return Err(ArchiveError::Encrypted);
+    if info.encrypted {
+        let password = opts.password.ok_or(ArchiveError::Encrypted)?;
+        let password = zip_password::find(&mut zip, &[(index, info.method)], password)?;
+        info.password = Some(password.into());
     }
     let path = dest.join(info.rel.clone().unwrap_or_default());
     match extract_zip_entry(&mut zip, &info, folder(dest), opts, &mut |_| {})? {

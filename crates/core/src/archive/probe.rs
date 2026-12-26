@@ -6,17 +6,12 @@
 //! CRC (or AES authentication code), so a password shown to the user has opened real data.
 
 use std::fs::File;
-use std::io::{self, BufReader, Read as _};
+use std::io::BufReader;
 use std::path::Path;
 
 use sevenz_rust2::{Archive, Password};
 
-use super::{ArchiveKind, Source, sevenz};
-
-/// The most of an entry decoded to check a password. An entry this small is decoded whole, up
-/// to its CRC; past it, a wrong key has long since turned the data into noise the decoder
-/// rejects.
-const PROBE: u64 = 16 << 20;
+use super::{ArchiveKind, Source, sevenz, zip_method, zip_password};
 
 /// Whether `password` opens the zip or 7z at `archive` (a split set by its first part). Any
 /// other kind, or an archive that can't be read, is `false`. Reads only; call it off the UI
@@ -44,7 +39,9 @@ fn zip_opens(source: Source, password: &str) -> bool {
     };
     // Every encrypted entry's check value, as `extract` checks them, then the smallest one with
     // data decoded: an empty entry has no data to check beyond that value (one byte for ZipCrypto).
-    let mut smallest: Option<(usize, u64)> = None;
+    // The password may be in a code page (`zip_password`), again as `extract` finds it.
+    let mut locked = Vec::new();
+    let mut smallest: Option<(u64, (usize, u16))> = None;
     for i in 0..zip.len() {
         let Ok(entry) = zip.by_index_data(i) else {
             return false;
@@ -53,27 +50,17 @@ fn zip_opens(source: Source, password: &str) -> bool {
             continue;
         }
         let size = entry.size();
-        drop(entry);
-        if zip.by_index_decrypt(i, password.as_bytes()).is_err() {
-            return false;
-        }
-        if size > 0 && smallest.is_none_or(|(_, s)| size < s) {
-            smallest = Some((i, size));
+        let id = (i, zip_method(&entry));
+        locked.push(id);
+        if size > 0 && smallest.is_none_or(|(s, _)| size < s) {
+            smallest = Some((size, id));
         }
     }
-    let Some((i, _)) = smallest else {
-        // Nothing encrypted, or only empty files: the check values are all there is.
-        return true;
-    };
-    let Ok(entry) = zip.by_index_decrypt(i, password.as_bytes()) else {
+    let Ok(password) = zip_password::find(&mut zip, &locked, password) else {
         return false;
     };
-    match io::copy(&mut entry.take(PROBE), &mut io::sink()) {
-        Ok(_) => true,
-        // A method the zip crate doesn't decode itself (zstd): the check value passed, which is
-        // all there is to go on.
-        Err(e) => e.kind() == io::ErrorKind::Unsupported,
-    }
+    // Nothing encrypted, or only empty files: the check values are all there is.
+    smallest.is_none_or(|(_, entry)| zip_password::try_whole(&mut zip, entry, &password).is_ok())
 }
 
 fn seven_zip_opens(source: Source, password: &str) -> bool {
