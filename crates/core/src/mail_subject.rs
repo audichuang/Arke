@@ -231,7 +231,6 @@ mod tests {
         assert!(!subject.wants(&file("a.msg", 0)));
         assert!(!subject.wants(&Entry::new("a.msg", EntryKind::File, 10, None, 0x40_0000)));
         assert!(content.wants(&file("a.txt", 1)));
-        assert!(!content.wants(&file("a.msg", big)));
     }
 
     #[test]

@@ -13,7 +13,6 @@ use std::sync::Arc;
 use arke_core::archive::{ArchiveKind, archive_kind};
 use arke_core::archive_rules::{RuleHit, find, parse};
 use gpui::{AnyElement, App, ClickEvent, Context, Window, div, prelude::*};
-use rust_i18n::t;
 
 use crate::a11y::A11yExt as _;
 use crate::archive_password::PasswordAsk;

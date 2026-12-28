@@ -18,7 +18,6 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, KeyBinding, Subscription,
     UniformListScrollHandle, WeakEntity, Window, WindowBounds, WindowOptions, actions, size,
 };
-use rust_i18n::t;
 
 use crate::explorer::{Explorer, Services, spawn_thread};
 use crate::text_input::{InputEvent, TextInput};

@@ -8,7 +8,6 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, FocusHandle, Focusable, IntoElement, Render,
     SharedString, Window, WindowControlArea, div, prelude::*, px, svg, uniform_list,
 };
-use rust_i18n::t;
 
 use super::{
     ArchiveViewer, CONTEXT, Load, Status, Step, ViewerClose, ViewerFirst, ViewerLast, ViewerNext,

@@ -5,7 +5,6 @@
 use arke_core::index_query as iq;
 use arke_core::mail_subject::{has_subject_term, set_subject_search};
 use gpui::{AnyElement, ClickEvent, Context, Window, div, prelude::*};
-use rust_i18n::t;
 
 use super::Explorer;
 use super::scope::PanelItem;

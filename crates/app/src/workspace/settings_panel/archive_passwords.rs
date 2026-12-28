@@ -7,7 +7,6 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use gpui::{AnyElement, Context};
-use rust_i18n::t;
 
 use super::rows::{card, choice, text_button};
 use super::{Page, SettingsPanel};

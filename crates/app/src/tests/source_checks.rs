@@ -2934,6 +2934,11 @@ const LIST_PARTS: &[(&str, &[Listed])] = &[
         &[
             ("explorer/view/shells.rs", 1, "the list"),
             (
+                "archive_viewer/view.rs",
+                1,
+                "fork: the archive viewer's, a read-only window of its own with one row selected",
+            ),
+            (
                 "workspace/shelf_view/card.rs",
                 1,
                 "the Shelf's card, part of the sidebar and its keys; it selects as the list does",

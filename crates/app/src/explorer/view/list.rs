@@ -302,6 +302,9 @@ impl Explorer {
             Col::LinkTarget => self
                 .link_target_text(entry)
                 .map_or_default(|target| target.to_string()),
+            Col::Subject => self
+                .subject_read(entry)
+                .map_or_default(|text| text.to_string()),
             Col::Size if entry.is_dir_like() => {
                 let size = match hit {
                     Some((hit, _)) => self.hit_size(hit),
